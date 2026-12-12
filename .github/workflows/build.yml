@@ -29,6 +29,10 @@ jobs:
       - name: Rust unit tests (host)
         working-directory: app/src/main/rust
         run: cargo test --release
+      - name: Rust robustness tests (ignored by default; does not block the build)
+        continue-on-error: true
+        working-directory: app/src/main/rust
+        run: cargo test --release -- --ignored
       - name: Build Rust engine for Android
         working-directory: app/src/main/rust
         run: |
@@ -62,6 +66,9 @@ jobs:
           else
             echo "::warning::No KEYSTORE_BASE64 secret: this APK gets a random debug key and cannot be installed over an older one. Run tools/make-keystore.sh once."
           fi
+      - name: Kotlin unit tests (do not block the build until they have run green once; then delete continue-on-error)
+        continue-on-error: true
+        run: gradle testDebugUnitTest --no-daemon
       - run: gradle assembleDebug --no-daemon
       - name: Publish update release (APK, update.json, post-quantum signature)
         env:
@@ -93,7 +100,18 @@ jobs:
           [ -f update.json.mldsa ] && FILES="$FILES update.json.mldsa"
           gh release delete latest --cleanup-tag --yes 2>/dev/null || true
           gh release create latest $FILES --target "$GITHUB_SHA" --title "Payesh 1.0.$GITHUB_RUN_NUMBER" --notes "Automatic build $GITHUB_RUN_NUMBER (in-app updater feed)"
+      - name: Build the R8-minified release APK (separate artifact; test it by hand before switching the update feed to it)
+        continue-on-error: true
+        run: |
+          gradle assembleRelease --no-daemon
+          mkdir -p release-out
+          cp app/build/outputs/apk/release/*.apk release-out/payesh-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: payesh-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payesh-release-apk
+          path: release-out/*.apk
+          if-no-files-found: ignore

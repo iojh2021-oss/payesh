@@ -145,6 +145,8 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
         item { AppLockCard(ctx) }
         item { DashboardCard(ctx) }
         item { VtCard(ctx) }
+        item { BlockCard(ctx) }
+        item { LogCard(ctx) }
         item { NetScanCard(ctx) }
         item { DnsCard(ctx) }
         item { UpdateCard(ctx) }

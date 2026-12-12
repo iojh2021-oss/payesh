@@ -123,6 +123,7 @@ object AvPrefs {
 object AvNotify {
     /** high = heads-up alert channel, otherwise the quiet info channel. Actions are the buttons under the text. */
     fun post(ctx: Context, id: Int, title: String, text: String, high: Boolean, actions: List<Notification.Action> = emptyList()) {
+        try { EventLog.add(ctx, if (high) "alert" else "info", title, text) } catch (_: Exception) {}
         try {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (!nm.areNotificationsEnabled()) {

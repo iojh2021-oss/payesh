@@ -31,6 +31,17 @@ android {
             }
         }
     }
+    buildTypes {
+        release {
+            // R8 shrinking/obfuscation. Signed with the same fixed key as the CI debug build so it can replace it.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    lint { checkReleaseBuilds = false }
+    testOptions { unitTests.isReturnDefaultValues = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -51,4 +62,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("org.bouncycastle:bcprov-jdk18on:1.80") // ML-DSA-65 verification of the database signature
     implementation("org.conscrypt:conscrypt-android:2.7.0") // bundled BoringSSL TLS with hybrid post-quantum key exchange
+    testImplementation("junit:junit:4.13.2")
 }

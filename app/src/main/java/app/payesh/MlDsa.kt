@@ -1,5 +1,6 @@
 package app.payesh
 
+import android.content.Context
 import android.util.Base64
 
 /**
@@ -14,6 +15,15 @@ object MlDsa {
     private const val RAW_PUB_LEN = 1952 // ML-DSA-65 public key size
 
     @Volatile var lastError = ""
+
+    /**
+     * Enforcement is switched on per device by the first valid ML-DSA signature this phone sees (database or app update).
+     * Until then a missing/invalid post-quantum signature does not block anything (the classical checks still apply),
+     * so a signing problem can never lock the phone out of updates; after that, anything without a valid signature is refused.
+     */
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("payesh_pq", Context.MODE_PRIVATE)
+    fun enforced(ctx: Context): Boolean = prefs(ctx).getBoolean("enforce", false)
+    fun markVerified(ctx: Context) { if (!enforced(ctx)) prefs(ctx).edit().putBoolean("enforce", true).apply() }
 
     fun available(): Boolean = try {
         Class.forName("org.bouncycastle.pqc.crypto.mldsa.MLDSASigner")

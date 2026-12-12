@@ -12,9 +12,16 @@ WORK="$HOME/payesh-repo"
 
 command -v git >/dev/null 2>&1 || { echo "git missing: pkg install git"; exit 1; }
 
+TOKEN_FILE="$HOME/.gh_token"   # saved once (chmod 600, private to Termux); delete it to forget the token
+if [ -z "$GH_TOKEN" ] && [ -f "$TOKEN_FILE" ]; then GH_TOKEN="$(cat "$TOKEN_FILE")"; fi
 if [ -z "$GH_TOKEN" ]; then
   printf 'GitHub token (hidden): '
   stty -echo; read -r GH_TOKEN; stty echo; echo
+  if [ -n "$GH_TOKEN" ]; then
+    printf 'Save it for next time? [y/N] '
+    read -r ANS
+    case "$ANS" in y|Y) umask 077; printf '%s' "$GH_TOKEN" > "$TOKEN_FILE"; echo "saved in $TOKEN_FILE" ;; esac
+  fi
 fi
 [ -n "$GH_TOKEN" ] || { echo "no token"; exit 1; }
 export GH_TOKEN
@@ -38,8 +45,8 @@ g pull --ff-only origin "$BRANCH" || { echo "pull failed: fix the repo state in 
 # 2) make the clone equal to this folder (deleted files are removed too), unless we already are in the clone
 if [ "$SRC" != "$WORK" ]; then
   find "$WORK" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+  # never copy the source folder's own .git (it would overwrite the clone's history)
   (cd "$SRC" && tar cf - --exclude=./.git .) | (cd "$WORK" && tar xf -)
-  rm -rf "$WORK"/.git.bak 2>/dev/null || true
 fi
 
 # 3) commit and push

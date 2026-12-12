@@ -156,3 +156,78 @@ mod tests {
         assert!(s2.entropy() > 7.99);
     }
 }
+
+#[cfg(test)]
+mod more_tests {
+    use super::*;
+
+    fn next(s: &mut u64) -> u64 {
+        *s ^= *s << 13;
+        *s ^= *s >> 7;
+        *s ^= *s << 17;
+        *s
+    }
+
+    #[test]
+    fn empty_and_oversized_patterns_are_ignored() {
+        let long = "a".repeat(300);
+        let pats = vec![String::new(), long, "abc".to_string()];
+        let mut sc = Scanner::new(&pats);
+        sc.feed(b"xxABCxx");
+        assert_eq!(sc.matches(), &[2]);
+    }
+
+    #[test]
+    fn entropy_of_uniform_and_constant_data() {
+        let mut sc = Scanner::new(&[]);
+        let uni: Vec<u8> = (0..1024).map(|i| (i % 256) as u8).collect();
+        sc.feed(&uni);
+        assert!((sc.entropy() - 8.0).abs() < 1e-9);
+        let mut z = Scanner::new(&[]);
+        z.feed(&[0u8; 4096]);
+        assert!(z.entropy().abs() < 1e-12);
+    }
+
+    /// Ignored by default (runs in the non-blocking "robustness" CI step): a pattern cut at every possible offset is still found.
+    #[test]
+    #[ignore]
+    fn pattern_split_at_every_offset() {
+        let data = b"....malware-c2.example....";
+        for cut in 0..=data.len() {
+            let mut sc = Scanner::new(&["malware-c2.example".to_string()]);
+            sc.feed(&data[..cut]);
+            sc.feed(&data[cut..]);
+            assert_eq!(sc.matches(), &[0], "cut at {}", cut);
+        }
+    }
+
+    /// Ignored by default: random patterns and chunks must never panic and the counters must stay consistent.
+    #[test]
+    #[ignore]
+    fn scanner_random_robustness() {
+        let mut s = 0x9E37_79B9_7F4A_7C15u64;
+        for _ in 0..300 {
+            let np = (next(&mut s) % 20) as usize;
+            let pats: Vec<String> = (0..np)
+                .map(|_| {
+                    let l = (next(&mut s) % 40) as usize;
+                    (0..l).map(|_| (b'a' + (next(&mut s) % 26) as u8) as char).collect()
+                })
+                .collect();
+            let mut sc = Scanner::new(&pats);
+            let mut total = 0u64;
+            for _ in 0..(next(&mut s) % 30) {
+                let n = (next(&mut s) % 5000) as usize;
+                let buf: Vec<u8> = (0..n).map(|_| next(&mut s) as u8).collect();
+                total += n as u64;
+                sc.feed(&buf);
+            }
+            assert_eq!(sc.bytes(), total);
+            let e = sc.entropy();
+            assert!(e >= 0.0 && e <= 8.0 + 1e-9);
+            for &m in sc.matches() {
+                assert!((m as usize) < pats.len());
+            }
+        }
+    }
+}

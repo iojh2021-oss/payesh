@@ -95,6 +95,7 @@ class PayeshVpnService : VpnService() {
     override fun onCreate() {
         NetScan.init(this)
         DnsProxy.init(this)
+        Blocker.init(this)
         DnsProxy.protector = { s -> protect(s) }
         super.onCreate()
         Plog.init(this)
@@ -413,6 +414,7 @@ class PayeshVpnService : VpnService() {
     inner class UdpFlow(val cli: ByteArray, val rem: ByteArray, val sp: Int, val dp: Int, val key: String) {
         private val remStr = Pkt.ip(rem)
         private var conn: Conn? = null
+        private var uidv = -1
         private val ds = DatagramSocket()
         @Volatile private var closed = false
         @Volatile var lastAct = System.currentTimeMillis()
@@ -420,6 +422,7 @@ class PayeshVpnService : VpnService() {
         init {
             protect(ds)
             val uid = owner(OsConstants.IPPROTO_UDP, sp, rem, dp)
+            uidv = uid
             conn = Tracker.conn(uid, "UDP", remStr, dp)
             ds.connect(InetAddress.getByAddress(rem), dp)
             ds.soTimeout = if (dp == 53) (if (DnsProxy.enabled) 12000 else 5000) else 20000
@@ -432,6 +435,16 @@ class PayeshVpnService : VpnService() {
         fun send(d: ByteArray, off: Int, len: Int) {
             lastAct = System.currentTimeMillis()
             try {
+                if (dp == 53 && Blocker.enabled) {
+                    val q = d.copyOfRange(off, off + len)
+                    val host = Sniff.dnsQuery(q)
+                    val fam = if (host != null) Blocker.check(applicationContext, host) else null
+                    if (fam != null) {
+                        Blocker.report(applicationContext, uidv, host ?: "", fam)
+                        Blocker.nxdomain(q)?.let { dnsReply(it) }
+                        return
+                    }
+                }
                 if (dp == 53 && DnsProxy.enabled) { proxyDns(d.copyOfRange(off, off + len)); return }
                 ds.send(DatagramPacket(d, off, len))
                 conn?.let { it.up.addAndGet(len.toLong()); it.touch(); if (NetScan.on) NetScan.feed(it, true, d, off, len, dp) }

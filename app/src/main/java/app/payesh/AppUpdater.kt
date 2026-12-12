@@ -94,15 +94,23 @@ object AppUpdater {
     /** ML-DSA-65 signature of update.json, enforced only when the public key is bundled in the APK. */
     private fun pqOk(app: Context, body: ByteArray): Boolean {
         val pem = try { app.assets.open(MlDsa.ASSET).bufferedReader().use { it.readText() } } catch (_: Exception) { return true }
+        val enforce = MlDsa.enforced(app) // switched on by the first valid ML-DSA signature this phone has seen
         val raw = MlDsa.rawKey(pem)
-        if (raw == null) { status.value = "کلید عمومی ML-DSA داخل برنامه خراب است؛ به‌روزرسانی رد شد"; return false }
+        if (raw == null) {
+            if (enforce) { status.value = "کلید عمومی ML-DSA داخل برنامه خراب است؛ به‌روزرسانی رد شد"; return false }
+            return true
+        }
         val sigB64 = readLimited(Pq.open(FEED + "update.json.mldsa"), 8192)
-        if (sigB64 == null) { status.value = "امضای پسا‌کوانتومی به‌روزرسانی پیدا نشد؛ رد شد"; return false }
+        if (sigB64 == null) {
+            if (enforce) { status.value = "امضای پسا‌کوانتومی به‌روزرسانی پیدا نشد؛ رد شد"; return false }
+            return true
+        }
         val sig = try { Base64.decode(String(sigB64, Charsets.UTF_8).trim(), Base64.DEFAULT) } catch (_: Exception) { null }
         if (sig == null || !MlDsa.verify(raw, body, sig)) {
-            status.value = "امضای ML-DSA به‌روزرسانی نامعتبر است؛ رد شد (${MlDsa.lastError.ifEmpty { "نامشخص" }})"
-            return false
+            if (enforce) { status.value = "امضای ML-DSA به‌روزرسانی نامعتبر است؛ رد شد (${MlDsa.lastError.ifEmpty { "نامشخص" }})"; return false }
+            return true
         }
+        MlDsa.markVerified(app)
         return true
     }
 

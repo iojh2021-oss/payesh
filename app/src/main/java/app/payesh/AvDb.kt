@@ -247,12 +247,20 @@ object AvDbStore {
             // 1b) post-quantum signature (ML-DSA-65). Enforced only when the public key is bundled in the APK (assets/av-pub-mldsa65.pem).
             val pqPem = try { app.assets.open(MlDsa.ASSET).bufferedReader().use { it.readText() } } catch (_: Exception) { null }
             if (pqPem != null) {
-                val raw = MlDsa.rawKey(pqPem) ?: return "کلید عمومی ML-DSA داخل برنامه خراب است؛ بروزرسانی رد شد"
-                val pr = get(base + "manifest.sig.mldsa", null, 8192)
-                val ps = pr.body?.let { try { Base64.decode(String(it, Charsets.UTF_8).trim(), Base64.DEFAULT) } catch (_: Exception) { null } }
-                if (pr.code != 200 || ps == null) return "امضای پسا‌کوانتومی (ML-DSA) پایگاه پیدا نشد؛ بروزرسانی رد شد"
-                if (!MlDsa.verify(raw, mb, ps)) return "امضای پسا‌کوانتومی (ML-DSA) نامعتبر است؛ بروزرسانی رد شد (${MlDsa.lastError.ifEmpty { "نامشخص" }})"
-                signed = true
+                val enforce = MlDsa.enforced(app)
+                val raw = MlDsa.rawKey(pqPem)
+                if (raw == null) {
+                    if (enforce) return "کلید عمومی ML-DSA داخل برنامه خراب است؛ بروزرسانی رد شد"
+                } else {
+                    val pr = get(base + "manifest.sig.mldsa", null, 8192)
+                    val ps = pr.body?.let { try { Base64.decode(String(it, Charsets.UTF_8).trim(), Base64.DEFAULT) } catch (_: Exception) { null } }
+                    val pqOk = pr.code == 200 && ps != null && MlDsa.verify(raw, mb, ps)
+                    if (pqOk) { MlDsa.markVerified(app); signed = true }
+                    else if (enforce) {
+                        return if (pr.code != 200 || ps == null) "امضای پسا‌کوانتومی (ML-DSA) پایگاه پیدا نشد؛ بروزرسانی رد شد"
+                        else "امضای پسا‌کوانتومی (ML-DSA) نامعتبر است؛ بروزرسانی رد شد (${MlDsa.lastError.ifEmpty { "نامشخص" }})"
+                    }
+                }
             }
 
             // 2) version (rollback protection)
