@@ -336,6 +336,41 @@ object AvDbStore {
         }
     }
 
+    /**
+     * Downloads [base]+[name] and checks its detached signatures ([name].sig = ECDSA, [name].sig.mldsa = ML-DSA-65) with exactly the
+     * keys and the policy used for the database. Returns the bytes, or null and a reason.
+     */
+    fun fetchSigned(ctx: Context, base: String, name: String, max: Int): Pair<ByteArray?, String?> {
+        val app = ctx.applicationContext
+        try {
+            val r = get(base + name, null, max)
+            val data = r.body
+            if (r.code != 200 || data == null) return null to "HTTP ${r.code}"
+            val pub = pubKey(app)
+            if (pub != null) {
+                val sr = get(base + name + ".sig", null, 4096)
+                val sig = sr.body?.let { String(it, Charsets.UTF_8) }
+                if (sr.code != 200 || sig == null || !verify(pub, data, sig)) return null to "امضای ECDSA نامعتبر است"
+            }
+            val pqPem = try { app.assets.open(MlDsa.ASSET).bufferedReader().use { it.readText() } } catch (_: Exception) { null }
+            if (pqPem != null) {
+                val enforce = MlDsa.enforced(app)
+                val raw = MlDsa.rawKey(pqPem)
+                if (raw == null) {
+                    if (enforce) return null to "کلید ML-DSA برنامه خراب است"
+                } else {
+                    val pr = get(base + name + ".sig.mldsa", null, 8192)
+                    val ps = pr.body?.let { try { Base64.decode(String(it, Charsets.UTF_8).trim(), Base64.DEFAULT) } catch (_: Exception) { null } }
+                    if (pr.code == 200 && ps != null && MlDsa.verify(raw, data, ps)) MlDsa.markVerified(app)
+                    else if (enforce) return null to "امضای ML-DSA پیدا نشد یا نامعتبر است"
+                }
+            }
+            return data to null
+        } catch (e: Exception) {
+            return null to e.javaClass.simpleName
+        }
+    }
+
     /** Called periodically: updates when auto-update is on and the last check is older than 6 hours. */
     fun updateIfDue(ctx: Context) {
         val app = ctx.applicationContext

@@ -243,7 +243,8 @@ object AvGuard {
     fun scanAndNotify(ctx: Context, f: File, who: String?) {
         if (!f.isFile) return
         val local = try { Av.analyzeFile(AvEnv(ctx), f) } catch (_: Exception) { null }
-        val r = try { AvCloud.enrich(ctx, f, local) } catch (_: Exception) { local }
+        val cloud = try { AvCloud.enrich(ctx, f, local) } catch (_: Exception) { local }
+        val r = try { AvMl.apply(ctx, cloud, f, f.name, true) } catch (_: Exception) { cloud }
         results[f.path] = r to System.currentTimeMillis()
         if (results.size > 200) results.entries.sortedBy { it.value.second }.take(100).forEach { results.remove(it.key) }
         val id = nid(f.path)

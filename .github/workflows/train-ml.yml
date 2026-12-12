@@ -1,0 +1,115 @@
+name: Train ML model
+# Trains the on-device classifier on accumulated, public samples, checks it on held-out data, signs it and publishes it to the
+# `ml-model` branch. The phones download it (weekly), verify the ECDSA / ML-DSA signatures and run it offline.
+# Run by hand the first time (Actions -> Train ML model -> Run workflow); after that it runs monthly.
+on:
+  workflow_dispatch:
+    inputs:
+      benign:
+        description: "benign apps (F-Droid) to add in this run"
+        default: "400"
+      malware:
+        description: "malware samples (MalwareBazaar) to add in this run"
+        default: "400"
+  schedule:
+    - cron: "30 3 1 * *"
+permissions:
+  contents: write
+concurrency:
+  group: train-ml
+  cancel-in-progress: false
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install numpy pyahocorasick pyzipper
+
+      - name: Self-test of the pipeline (synthetic data; stops the run if the code itself is broken)
+        run: python3 src/ml/test_ml.py
+
+      - name: Load accumulated features (branch ml-data)
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$URL" ml-data >/dev/null 2>&1; then
+            git clone --depth 1 --branch ml-data "$URL" data
+          else
+            mkdir data && cd data && git init -q -b ml-data && git remote add origin "$URL"
+          fi
+
+      - name: Collect new samples (features only; APKs are read as bytes and deleted, never executed)
+        continue-on-error: true
+        env:
+          ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+          MB_DOWNLOAD_URL: ${{ vars.MB_DOWNLOAD_URL }}
+        run: python3 src/ml/collect.py --store data/features.jsonl --benign "${{ inputs.benign || '400' }}" --malware "${{ inputs.malware || '400' }}"
+
+      - name: Train and evaluate (the quality gate decides whether anything is published)
+        id: train
+        run: python3 src/ml/train.py --store data/features.jsonl --out model/model.pmlm --report model/report.json
+
+      - name: Save the accumulated features
+        run: |
+          cd data
+          git add -A
+          if ! git diff --cached --quiet; then
+            git config user.name "payesh-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git commit -m "Add training samples"
+            git push origin HEAD:ml-data
+          fi
+
+      - name: Sign model (ECDSA, same key as the database)
+        if: steps.train.outputs.published == 'true'
+        env:
+          AV_SIGNING_KEY: ${{ secrets.AV_SIGNING_KEY }}
+        run: |
+          if [ -z "$AV_SIGNING_KEY" ]; then echo "AV_SIGNING_KEY is not set: phones would reject an unsigned model"; exit 1; fi
+          printf '%s\n' "$AV_SIGNING_KEY" > "$RUNNER_TEMP/av.pem"
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/av.pem" -out "$RUNNER_TEMP/sig.bin" model/model.pmlm
+          base64 -w0 "$RUNNER_TEMP/sig.bin" > model/model.pmlm.sig
+          openssl dgst -sha256 -verify src/app/src/main/assets/av-pub.pem -signature "$RUNNER_TEMP/sig.bin" model/model.pmlm
+          rm -f "$RUNNER_TEMP/av.pem"
+
+      - name: Sign model with ML-DSA-65 (post-quantum)
+        if: steps.train.outputs.published == 'true'
+        env:
+          AV_MLDSA_KEY: ${{ secrets.AV_MLDSA_KEY }}
+        run: |
+          if [ -z "$AV_MLDSA_KEY" ]; then echo "AV_MLDSA_KEY not set: classical signature only"; exit 0; fi
+          printf '%s\n' "$AV_MLDSA_KEY" > mldsa.pem
+          if openssl list -signature-algorithms 2>/dev/null | grep -qi 'ML-DSA-65'; then
+            sh src/av-db/tools/mldsa-sign.sh mldsa.pem model/model.pmlm model/model.pmlm.sig.mldsa src/av-db/pq/av-pub-mldsa65.pem
+          else
+            docker run --rm -v "$GITHUB_WORKSPACE:/w" -w /w alpine:3.22 sh -c 'apk add --no-cache openssl >/dev/null && sh src/av-db/tools/mldsa-sign.sh mldsa.pem model/model.pmlm model/model.pmlm.sig.mldsa src/av-db/pq/av-pub-mldsa65.pem'
+          fi
+          rm -f mldsa.pem
+
+      - name: Publish to the ml-model branch (a single commit; phones refuse older models by version number)
+        if: steps.train.outputs.published == 'true'
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          mkdir pub && cp model/model.pmlm* model/report.json pub/
+          cd pub
+          git init -q -b ml-model
+          git config user.name "payesh-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish model"
+          git push --force "$URL" ml-model
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ml-report
+          path: model/report.json
+          if-no-files-found: ignore

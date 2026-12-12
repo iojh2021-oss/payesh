@@ -177,6 +177,7 @@ object AvState {
         scope.launch {
             try { posture.value = Av.posture(app, AvEnv(app)) } catch (_: Exception) {}
             try { AvDbStore.updateIfDue(app) } catch (_: Exception) {}
+            try { AvMl.updateIfDue(app) } catch (_: Exception) {}
         }
     }
 
@@ -293,6 +294,18 @@ object AvState {
                         }
                         cloud++
                         if (vr.mal > 0 || vr.susp > 0) byId[cf.id] = Av.withCloud(cf, vr.mal, vr.susp)
+                    }
+                }
+
+                // 3b) on-device ML verdict for sideloaded apps (in shadow mode this only logs; it never changes the result)
+                if (!cancel && AvMl.mode(app) != 0 && AvMl.model(app) != null) {
+                    val cand = byId.values.filter { it.kind == 0 && it.side && it.pkg != null && it.id !in env.trusted }.take(60)
+                    for ((i, mf) in cand.withIndex()) {
+                        if (cancel) break
+                        st("تحلیل یادگیری ماشین (روی گوشی)", i, cand.size, mf.title)
+                        val apk = try { java.io.File(app.packageManager.getApplicationInfo(mf.pkg ?: continue, 0).sourceDir) } catch (_: Exception) { continue }
+                        val upd = try { AvMl.apply(app, mf, apk, mf.title, true) } catch (_: Exception) { mf }
+                        if (upd != null && upd !== mf) byId[mf.id] = upd
                     }
                 }
 

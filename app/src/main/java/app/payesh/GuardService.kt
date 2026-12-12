@@ -178,7 +178,7 @@ class GuardService : Service() {
             watcher?.start(Dedup.roots(this)) // also picks up newly created folders
             Plog.w("guard alive: watching=${watcher?.count() ?: 0} allFiles=${Dedup.hasAccess(this)} usage=${Fg.granted(this)} events=${AvGuardState.events.value} budget=${AvGuardState.budget.value} media=${AvGuardState.mediaEvents.value}")
         }
-        if (tick == 10 || tick % 7200 == 0) AvDbStore.updateIfDue(this)
+        if (tick == 10 || tick % 7200 == 0) { AvDbStore.updateIfDue(this); try { AvMl.updateIfDue(this) } catch (_: Exception) {} }
         if (tick == 40 || tick % 1200 == 100) periodicScan()
         if (AppUpdater.autoCheck && (tick == 90 || tick % 7200 == 3600)) Thread({ AppUpdater.autoRun(this) }, "app-update").also { it.isDaemon = true; it.start() }
         if (NetScan.on && tick % 10 == 5) try { NetScan.scan(this, true) } catch (e: Exception) { Plog.w("netscan failed: $e") }
@@ -223,10 +223,16 @@ class GuardService : Service() {
             val fromPlay = installer == "com.android.vending"
             val f0 = Av.analyze(e, pi, label, true, true)
             // cloud reputation of the installed APK (hash only); skipped for system apps and when VirusTotal is off
-            val f = if (!fromPlay && AvCloud.enabled(this)) {
+            val fc = if (!fromPlay && AvCloud.enabled(this)) {
                 val c = f0.sha?.let { AvCloud.check(this, it) }
                 if (c != null) Av.withCloud(f0, c.mal, c.susp) else f0
             } else f0
+            // on-device ML verdict for non-Play, non-system installs (shadow mode only logs it)
+            val isSystem = ((pi.applicationInfo?.flags ?: 0) and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+            val apkPath = pi.applicationInfo?.sourceDir
+            val f = if (!fromPlay && !isSystem && apkPath != null)
+                (try { AvMl.apply(this, fc, java.io.File(apkPath), label, true) } catch (_: Exception) { fc } ?: fc)
+            else fc
             Plog.w("guard: ${if (replaced) "update" else "install"} $pkg installer=$installer score=${f.score}")
             AvGuardState.last.value = "${if (replaced) "بروزرسانی" else "نصب"}: $label"
             val src = describe(installer, initiator)
