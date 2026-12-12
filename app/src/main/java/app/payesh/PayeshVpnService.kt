@@ -505,6 +505,11 @@ class PayeshVpnService : VpnService() {
         private var clientFin = false
         private var acc = ByteArray(0)
         private var tries = 0
+        // upload backpressure: the app's data is queued for the real socket; if the network is slower than the app,
+        // stop acknowledging so the app's TCP stack slows down instead of the queue growing without limit
+        private val pendingUp = java.util.concurrent.atomic.AtomicLong(0)
+        private val maxPendingUp = 512 * 1024L
+        @Volatile private var ackDeferred = false
 
         private fun send(flags: Int, seq: Long, ack: Long, data: ByteArray? = null, off: Int = 0, len: Int = 0) {
             writeTun(Pkt.tcp(rem, cli, dp, sp, seq, ack, flags, 65535, data, off, len))
@@ -598,12 +603,21 @@ class PayeshVpnService : VpnService() {
                         conn?.let { it.up.addAndGet(len.toLong()); it.touch() }
                         inspect(data)
                         val s = socket
-                        if (s != null) writer.execute(Runnable {
-                            try { s.getOutputStream().write(data) } catch (_: Exception) { reset() }
-                        })
-                        sendAck()
+                        if (s != null) {
+                            pendingUp.addAndGet(data.size.toLong())
+                            writer.execute(Runnable {
+                                try { s.getOutputStream().write(data) } catch (_: Exception) { reset() }
+                                finally {
+                                    if (pendingUp.addAndGet(-data.size.toLong()) < maxPendingUp / 2 && ackDeferred) {
+                                        lock.withLock { if (!closed) { ackDeferred = false; sendAck() } }
+                                    }
+                                }
+                            })
+                        }
+                        if (pendingUp.get() > maxPendingUp) ackDeferred = true else sendAck()
                     } else {
-                        sendAck(); fin = false
+                        if (pendingUp.get() <= maxPendingUp) sendAck()
+                        fin = false
                     }
                 }
                 if (fin && ((seq + len) and Pkt.MASK) == clientNext) {

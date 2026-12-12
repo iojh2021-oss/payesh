@@ -278,6 +278,23 @@ object AvState {
                     }
                 }
 
+                // 3) cloud reputation (VirusTotal, SHA-256 only): sideloaded apps and anything already flagged; paced for the free API
+                if (!cancel && AvCloud.enabled(app)) {
+                    val cand = byId.values.filter { it.sha != null && it.id !in env.trusted && (it.level > 0 || it.side) }
+                        .sortedByDescending { it.score }.take(30)
+                    for ((i, cf) in cand.withIndex()) {
+                        if (cancel) break
+                        st("بررسی ابری VirusTotal (فقط هش فایل)", i, cand.size, cf.title)
+                        val vr = AvCloud.check(app, cf.sha ?: continue)
+                        if (vr == null) {
+                            if (AvCloud.lastError.isNotEmpty()) { note.value = AvCloud.lastError; break }
+                            continue
+                        }
+                        cloud++
+                        if (vr.mal > 0 || vr.susp > 0) byId[cf.id] = Av.withCloud(cf, vr.mal, vr.susp)
+                    }
+                }
+
                 val flagged = byId.values.filter { it.id !in env.trusted && it.level > 0 }.sortedByDescending { it.score }
                 findings.value = flagged
                 val now = System.currentTimeMillis()

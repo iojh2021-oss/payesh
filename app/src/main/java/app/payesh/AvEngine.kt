@@ -82,13 +82,14 @@ object Vt {
         return a.size == 3 && System.currentTimeMillis() - (a[2].toLongOrNull() ?: 0L) < 7 * 86_400_000L
     }
 
-    fun lookup(ctx: Context, key: String, sha: String): VtRes {
+    fun lookup(ctx: Context, key: String, sha: String, fresh: Boolean = false): VtRes {
         val p = prefs(ctx)
-        if (cached(ctx, sha)) {
+        if (!fresh && cached(ctx, sha)) {
             val a = p.getString(sha, "0|0|0")!!.split("|")
             return VtRes(a[0].toIntOrNull() ?: 0, a[1].toIntOrNull() ?: 0, true)
         }
-        val con = URL("https://www.virustotal.com/api/v3/files/$sha").openConnection() as HttpURLConnection
+        require(Regex("[0-9a-f]{64}").matches(sha)) { "bad hash" }
+        val con = Pq.open("https://www.virustotal.com/api/v3/files/$sha")
         con.connectTimeout = 10_000
         con.readTimeout = 15_000
         con.setRequestProperty("x-apikey", key)
@@ -107,6 +108,66 @@ object Vt {
         } finally {
             con.disconnect()
         }
+    }
+}
+
+/**
+ * Best-effort, paced VirusTotal lookups (free API: 4 requests/minute, 500/day). Only the SHA-256 is sent; the file is never uploaded.
+ * The API key is typed in the app and sealed in the Android Keystore. It is NOT baked into the (public) APK.
+ */
+object AvCloud {
+    private const val GAP_MS = 15_500L
+    private val HASH_EXT = setOf("apk", "xapk", "apks", "apkm", "dex", "jar", "so", "elf", "bin")
+    private val lock = Any()
+    private var lastCall = 0L
+    @Volatile private var blockedUntil = 0L
+    @Volatile var lastError = ""
+
+    fun enabled(ctx: Context) = AvPrefs.vtEnabled(ctx) && AvPrefs.vtKey(ctx).isNotBlank()
+
+    /** null = no answer (disabled, quota, bad key, offline, or [block] false and the pacing gap has not passed). */
+    fun check(ctx: Context, sha: String, block: Boolean = true): VtRes? {
+        if (!enabled(ctx)) return null
+        val key = AvPrefs.vtKey(ctx).trim()
+        try {
+            if (Vt.cached(ctx, sha)) return Vt.lookup(ctx, key, sha)
+        } catch (_: Exception) { return null }
+        if (System.currentTimeMillis() < blockedUntil) return null
+        synchronized(lock) {
+            val gap = lastCall + GAP_MS - System.currentTimeMillis()
+            if (gap > 0) {
+                if (!block) return null
+                try { Thread.sleep(gap) } catch (_: InterruptedException) { return null }
+            }
+            lastCall = System.currentTimeMillis()
+        }
+        return try {
+            val r = Vt.lookup(ctx, key, sha)
+            lastError = ""
+            r
+        } catch (e: VtError) {
+            lastError = when (e.code) {
+                401, 403 -> "کلید VirusTotal نامعتبر است"
+                429 -> "سهمیهٔ VirusTotal تمام شد؛ بعداً دوباره تلاش می‌شود"
+                else -> "خطای VirusTotal (${e.code})"
+            }
+            blockedUntil = System.currentTimeMillis() + (if (e.code == 429) 10 * 60_000L else 30 * 60_000L)
+            null
+        } catch (e: Exception) {
+            lastError = "اتصال به VirusTotal ناموفق: " + e.javaClass.simpleName
+            null
+        }
+    }
+
+    /** Adds the cloud verdict to a local result (or creates one if only the cloud flags the file). */
+    fun enrich(ctx: Context, f: File, local: Finding?, block: Boolean = true): Finding? {
+        if (!enabled(ctx)) return local
+        if (local == null && f.name.substringAfterLast('.', "").lowercase() !in HASH_EXT) return local
+        val sha = local?.sha ?: Av.sha256(f) ?: return local
+        val r = check(ctx, sha, block) ?: return local
+        if (r.mal == 0 && r.susp == 0) return local
+        val base = local ?: Finding(f.path, 2, f.name, f.path, 0, 0, emptyList(), path = f.path, sha = sha)
+        return Av.withCloud(base, r.mal, r.susp)
     }
 }
 
@@ -214,7 +275,7 @@ object Av {
                         while (e.hasMoreElements()) {
                             val en = e.nextElement()
                             if (!en.name.endsWith(".dex", true) || en.size > 80_000_000L) continue
-                            z.getInputStream(en).use { ins -> feedAll(h, ins) }
+                            z.getInputStream(en).use { ins -> feedAll(h, ins, 300_000_000L) }
                         }
                         for (i in NativeEngine.scannerMatches(h)) if (i in labels.indices) c2.add(labels[i])
                     } finally {

@@ -221,7 +221,12 @@ class GuardService : Service() {
             val label = pi.applicationInfo?.loadLabel(packageManager)?.toString() ?: pkg
             val (installer, initiator) = installSource(pkg)
             val fromPlay = installer == "com.android.vending"
-            val f = Av.analyze(e, pi, label, true, true)
+            val f0 = Av.analyze(e, pi, label, true, true)
+            // cloud reputation of the installed APK (hash only); skipped for system apps and when VirusTotal is off
+            val f = if (!fromPlay && AvCloud.enabled(this)) {
+                val c = f0.sha?.let { AvCloud.check(this, it) }
+                if (c != null) Av.withCloud(f0, c.mal, c.susp) else f0
+            } else f0
             Plog.w("guard: ${if (replaced) "update" else "install"} $pkg installer=$installer score=${f.score}")
             AvGuardState.last.value = "${if (replaced) "بروزرسانی" else "نصب"}: $label"
             val src = describe(installer, initiator)
@@ -296,7 +301,8 @@ class GuardService : Service() {
                 if (ask) AvGuard.askScan(this, f, who) else AvGuard.scanAndNotify(this, f, who)
             } else {
                 AvGuardState.last.value = f.name
-                val r = Av.analyzeFile(env(), f)
+                val r0 = Av.analyzeFile(env(), f)
+                val r = if (r0 != null) (try { AvCloud.enrich(this, f, r0) } catch (_: Exception) { r0 }) else null
                 if (r != null && r.level > 0 && f.path !in env().trusted)
                     AvNotify.post(
                         this, AvGuard.nid(f.path), if (r.level == 2) "⚠ فایل مخرب پیدا شد" else "فایل مشکوک پیدا شد",

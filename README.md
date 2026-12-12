@@ -22,16 +22,15 @@ Actions ← آخرین اجرا ← Artifacts ← `payesh-debug-apk`.
 ```sh
 pkg install git unzip
 termux-setup-storage
-cd ~ && unzip ~/storage/downloads/payesh.zip && cd payesh
-git init && git branch -M main
-git add . && git commit -m "Initial commit"
-git remote add origin https://github.com/iojh2021-oss/payesh.git
-git push -u origin main
+cd ~ && unzip -o ~/storage/downloads/payesh.zip && cd payesh
+sh tools/termux-push.sh "توضیح تغییر"
 ```
-(برای رمز، از Personal Access Token گیت‌هاب استفاده کن.)
+اسکریپت `tools/termux-push.sh` ریپوی واقعی را کلون می‌کند (تاریخچه و شاخهٔ `av-db` سالم می‌ماند)، فایل‌های این پوشه را رویش می‌گذارد،
+کامیت و پوش می‌کند و توکن را در `.git/config` ذخیره نمی‌کند. توکن گیت‌هاب (Contents: read+write) را می‌پرسد؛ می‌توانی `GH_TOKEN` را هم از قبل export کنی.
+اگر فایلی داخل `.github/workflows` تغییر کرده باشد، توکن کلاسیک باید دسترسی `workflow` هم داشته باشد.
 
 ## محدودیت‌ها
-- فقط IPv4 رصد می‌شود (IPv6 از مسیر VPN عبور نمی‌کند)
+- IPv6 وارد تونل می‌شود ولی فقط ثبت و با TCP RST رد می‌شود تا برنامه‌ها به IPv4 برگردند (رصد کامل IPv6 نداریم)
 - با روشن بودن VPN دیگر، اندروید فقط یک VPN را فعال نگه می‌دارد
 - محتوای HTTPS خوانده نمی‌شود، فقط دامنه و پورت
 - تشخیص پیش‌زمینه نیاز به دسترسی Usage access دارد
@@ -54,6 +53,12 @@ git push -u origin main
 - **دکمهٔ «حذف برنامه»** زیر اعلان برنامهٔ خطرناک/مشکوک تازه‌نصب‌شده.
 - **سلامت سیستم:** نشانه‌های تازه: اتصال ردیاب/دیباگر (`TracerPid`)، پارتیشن سیستم با دسترسی نوشتن، و مسیرهای بیشتر روت/KernelSU/APatch.
 - تشخیص صفحهٔ نصب‌کنندهٔ هر برندی که نام بسته‌اش `packageinstaller` دارد.
+
+## بررسی ابری VirusTotal (اختیاری)
+در صفحهٔ آنتی‌ویروس کارت «بررسی ابری VirusTotal» کلید API را می‌گیرد (داخل Android Keystore رمز می‌شود). فقط هش SHA-256 پرسیده می‌شود، فایل آپلود نمی‌شود.
+استفاده‌ها: اسکن کامل (برنامه‌های sideload و موارد مشکوک)، APK دانلودشده، فایل‌های اجرایی مشکوک و برنامهٔ تازه‌نصب‌شده از خارج Google Play.
+۳ موتور یا بیشتر = مخرب؛ ۱–۲ موتور یا ۳ مشکوک = امتیاز بالاتر. نرخ ۴ پرسش در دقیقه رعایت می‌شود و نتیجه ۷ روز کش می‌شود.
+**کلید را داخل APK نگذار:** APK این ریپو عمومی است و هر کسی می‌تواند کلید داخلش را بیرون بکشد؛ پس کلید فقط داخل خود برنامه وارد می‌شود.
 
 ## پایگاه تهدید و بررسی دوره‌ای
 - `av-db/build_db.py` علاوه بر MalwareBazaar و stalkerware-indicators، از **ThreatFox** هم می‌خواند (نیازمند `ABUSECH_AUTH_KEY` در Secrets): دامنه‌های C2/توزیع بدافزار اندروید (`apk.*`)، دامنه‌های C2 با اطمینان بالا و هش APKها. API فقط ۷ روز اخیر را می‌دهد، پس دامنه‌های قدیمی ThreatFox در خروجی نگه داشته می‌شوند (سقف ۲۰هزار دامنه).

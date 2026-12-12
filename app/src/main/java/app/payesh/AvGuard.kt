@@ -242,7 +242,8 @@ object AvGuard {
     /** Scan a file now and report: clean / suspicious / malicious with the reasons. */
     fun scanAndNotify(ctx: Context, f: File, who: String?) {
         if (!f.isFile) return
-        val r = try { Av.analyzeFile(AvEnv(ctx), f) } catch (_: Exception) { null }
+        val local = try { Av.analyzeFile(AvEnv(ctx), f) } catch (_: Exception) { null }
+        val r = try { AvCloud.enrich(ctx, f, local) } catch (_: Exception) { local }
         results[f.path] = r to System.currentTimeMillis()
         if (results.size > 200) results.entries.sortedBy { it.value.second }.take(100).forEach { results.remove(it.key) }
         val id = nid(f.path)
