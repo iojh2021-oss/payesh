@@ -1,20 +1,20 @@
 {
   "schema": 2,
-  "version": 119,
-  "generated": "2026-12-12T16:55:04Z",
+  "version": 120,
+  "generated": "2026-12-13T04:25:06Z",
   "min_app": 1,
   "files": [
     {
       "name": "av-db.json",
-      "sha256": "428e3254dd98111d6ca376bff437ac05e2d3505586ca50082829c43152013769",
-      "size": 651129
+      "sha256": "837fb513923914272cd0112371a6c35befd7e1423646e0b6bb9ca5da640811c1",
+      "size": 651982
     }
   ],
   "counts": {
-    "hashes": 3898,
+    "hashes": 3900,
     "packages": 615,
     "certs": 473,
-    "domains": 5348,
+    "domains": 5361,
     "entry_names": 7,
     "patterns": 0,
     "rules": 9
@@ -23,7 +23,7 @@
     {
       "name": "MalwareBazaar",
       "status": "ok",
-      "count": 27,
+      "count": 20,
       "new": 2
     },
     {
@@ -34,8 +34,8 @@
     {
       "name": "ThreatFox",
       "status": "ok",
-      "count": 789,
-      "history": 4497
+      "count": 786,
+      "history": 4507
     },
     {
       "name": "ai-intel",
