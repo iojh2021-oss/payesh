@@ -25,29 +25,38 @@ _man_utf8 = [t.lower().encode("utf-8") for t in vocab.MANIFEST_TOKENS]
 _man_utf16 = [t.lower().encode("utf-16-le") for t in vocab.MANIFEST_TOKENS]
 
 _auto = None
+_auto_failed = False
+FORCE_PLAIN = False  # tests compare the fast path with the plain substring path
 
 
 def _automaton():
-    global _auto
-    if _auto is None and ahocorasick is not None:
-        a = ahocorasick.Automaton()
-        for i, p in enumerate(_dex_pat):
-            a.add_word(p, i)
-        a.make_automaton()
-        _auto = a
+    """Aho-Corasick over latin-1 text: each byte maps to exactly one character, so matching is byte-exact."""
+    global _auto, _auto_failed
+    if _auto is None and ahocorasick is not None and not _auto_failed:
+        try:
+            a = ahocorasick.Automaton()
+            for i, p in enumerate(_dex_pat):
+                a.add_word(p.decode("latin-1"), i)
+            a.make_automaton()
+            _auto = a
+        except Exception:  # any library quirk: fall back to the plain path instead of breaking the run
+            _auto_failed = True
     return _auto
 
 
 def dex_hits(data: bytes, hits: set) -> None:
     low = data.lower()  # ASCII-only lowering for bytes, same as the native scanner
-    a = _automaton()
+    a = None if FORCE_PLAIN else _automaton()
     if a is not None:
-        for _end, i in a.iter(low):
-            hits.add(i)
-    else:
-        for i, p in enumerate(_dex_pat):
-            if i not in hits and p in low:
+        try:
+            for _end, i in a.iter(low.decode("latin-1")):
                 hits.add(i)
+            return
+        except Exception:
+            pass
+    for i, p in enumerate(_dex_pat):
+        if i not in hits and p in low:
+            hits.add(i)
 
 
 def manifest_hits(data: bytes) -> set:

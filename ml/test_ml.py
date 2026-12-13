@@ -55,6 +55,27 @@ def make_apk(path, rng, malware):
 
 
 class T(unittest.TestCase):
+    def test_fast_path_equals_plain_path(self):
+        """Needs pyahocorasick (installed in CI); skipped where it is missing."""
+        if features.ahocorasick is None:
+            self.skipTest("pyahocorasick not installed")
+        rng = random.Random(9)
+        for _ in range(40):
+            pieces = [os.urandom(rng.randint(10, 300)) for _ in range(20)]
+            pieces += [vocab.DEX_TOKENS[rng.randrange(len(vocab.DEX_TOKENS))].upper().encode() for _ in range(rng.randint(0, 25))]
+            rng.shuffle(pieces)
+            data = b"".join(pieces)
+            fast, plain = set(), set()
+            features.FORCE_PLAIN = False
+            features.dex_hits(data, fast)
+            features.FORCE_PLAIN = True
+            try:
+                features.dex_hits(data, plain)
+            finally:
+                features.FORCE_PLAIN = False
+            self.assertEqual(fast, plain)
+        self.assertFalse(features._auto_failed, "the automaton could not be built; the plain path was used instead")
+
     def test_bit_packing(self):
         for n in (0, 1, 7, 8, 63, 300):
             bits = [random.randint(0, 1) for _ in range(n)]
