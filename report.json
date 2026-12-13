@@ -1,0 +1,17 @@
+{
+ "vocab_hash": "0ec31f67b756d5ae",
+ "n_benign": 1100,
+ "n_malware": 488,
+ "n_families": 64,
+ "published": true,
+ "reason": "ok",
+ "val_auc": 0.9912804586717631,
+ "test_auc": 0.9990984899707009,
+ "threshold": 0.8128054738044739,
+ "test_tpr": 0.9310344827586207,
+ "test_fpr": 0.006535947712418301,
+ "n_train": 1178,
+ "n_val": 228,
+ "n_test": 182,
+ "trained_utc": "2026-12-13T19:22:15Z"
+}
