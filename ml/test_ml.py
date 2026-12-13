@@ -141,7 +141,7 @@ def write_golden(dest):
                       "p": pmlm.predict(model, db, mb, num)})
     # a small APK whose features Python computed; Kotlin must reproduce them exactly
     rng = random.Random(11)
-    apk = os.path.join(dest, "golden.apk")
+    apk = os.path.join(dest, "golden-apk.zip")
     make_apk(apk, rng, True)
     dex, man, num = features.extract(apk)
     lines = []

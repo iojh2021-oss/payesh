@@ -37,9 +37,9 @@ class MlTest {
     @Test fun featuresMatchPython() {
         val m = model()
         val exp = lines().first { it["kind"] == "apk" }
-        val tmp = File.createTempFile("golden", ".apk")
+        val tmp = File.createTempFile("golden", ".zip")
         try {
-            tmp.writeBytes(res("golden.apk"))
+            tmp.writeBytes(res("golden-apk.zip"))
             val v = MlFeatures.extract(m, tmp, useNative = false)
             assertNotNull(v)
             v!!
