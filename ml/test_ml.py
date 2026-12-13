@@ -76,6 +76,44 @@ class T(unittest.TestCase):
             self.assertEqual(fast, plain)
         self.assertFalse(features._auto_failed, "the automaton could not be built; the plain path was used instead")
 
+    def test_collect_malware_skips_unknown_hashes_and_remembers_them(self):
+        import collect
+        from unittest import mock
+        rng = random.Random(3)
+        with tempfile.TemporaryDirectory() as d:
+            apks = {}
+            for i in range(30):
+                p = os.path.join(d, "s%d.apk" % i)
+                make_apk(p, rng, True)
+                data = open(p, "rb").read()
+                apks["%064x" % (i + 1)] = data
+            known = list(apks)[:10]                                   # only 10 of 30 exist "in MalwareBazaar"
+            allh = {h: "fam%d" % (i % 3) for i, h in enumerate(apks)}
+
+            def fake(key, sha):
+                if sha not in known:
+                    raise collect.NotFound("file_not_found")
+                return apks[sha]
+
+            store = os.path.join(d, "f.jsonl")
+            with mock.patch.object(collect, "mb_hashes", lambda k: allh), mock.patch.object(collect, "mb_download", fake), \
+                    mock.patch("time.sleep"):
+                n = collect.collect_malware(store, set(), 50, "key")
+                self.assertEqual(n, 10)
+                nf = open(os.path.join(d, "notfound.txt")).read().split()
+                self.assertEqual(len(nf), 20)
+                # second run: nothing new, the 20 unknown hashes are not asked again
+                asked = []
+                def fake2(key, sha):
+                    asked.append(sha)
+                    return fake(key, sha)
+                with mock.patch.object(collect, "mb_download", fake2):
+                    n2 = collect.collect_malware(store, collect.load_seen(store), 50, "key")
+                self.assertEqual(n2, 0)
+                self.assertEqual(asked, [])
+            rows = [json.loads(l) for l in open(store)]
+            self.assertTrue(all(r["y"] == 1 and r["f"].startswith("fam") for r in rows))
+
     def test_bit_packing(self):
         for n in (0, 1, 7, 8, 63, 300):
             bits = [random.randint(0, 1) for _ in range(n)]

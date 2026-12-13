@@ -124,6 +124,10 @@ def mb_hashes(key):
     return out
 
 
+class NotFound(Exception):
+    """The hash is not in MalwareBazaar (the app database also holds hashes from other sources)."""
+
+
 def mb_download(key, sha):
     tmpl = os.environ.get("MB_DOWNLOAD_URL")  # optional override, "{sha}" is replaced
     if tmpl:
@@ -132,7 +136,13 @@ def mb_download(key, sha):
         body = urllib.parse.urlencode({"query": "get_file", "sha256_hash": sha}).encode()
         raw = http("https://mb-api.abuse.ch/api/v1/", data=body, headers={"Auth-Key": key})
     if raw[:1] == b"{":
-        raise IOError("api said: " + raw[:120].decode("utf-8", "replace"))
+        try:
+            status = json.loads(raw.decode("utf-8", "replace")).get("query_status", "")
+        except ValueError:
+            status = ""
+        if status in ("file_not_found", "hash_not_found", "no_results"):
+            raise NotFound(status)
+        raise IOError("api said: " + " ".join(raw[:160].decode("utf-8", "replace").split()))
     try:
         import pyzipper  # MalwareBazaar archives are AES-encrypted, password "infected"
         z = pyzipper.AESZipFile(io.BytesIO(raw))
@@ -154,30 +164,44 @@ def collect_malware(store, seen, want, key):
     if not key:
         print("malware: ABUSECH_AUTH_KEY not set, skipped")
         return 0
-    cands = [(h, f) for h, f in mb_hashes(key).items() if h not in seen]
+    nf_path = os.path.join(os.path.dirname(store) or ".", "notfound.txt")
+    notfound = set(open(nf_path).read().split()) if os.path.exists(nf_path) else set()
+    cands = [(h, f) for h, f in mb_hashes(key).items() if h not in seen and h not in notfound]
+    print("candidates after removing known not-found hashes:", len(cands))
     fresh = cands[:60]            # the export comes first: keep a few of the newest, shuffle the rest
     rest = cands[60:]
     random.Random(int(time.time())).shuffle(rest)
-    ok = fails = 0
-    for sha, fam in fresh + rest:
-        if ok >= want or fails > 400:
-            break
-        try:
-            data = mb_download(key, sha)
-        except Exception as e:
-            fails += 1
-            if fails <= 10 or fails % 50 == 0:
-                print("malware download failed", sha[:12], str(e)[:100], "(failures so far: %d)" % fails)
-            continue
-        if len(data) > MAX_APK:
-            continue
-        with tempfile.NamedTemporaryFile(suffix=".apk") as t:
-            t.write(data)
-            t.flush()
-            if add(store, sha, 1, "malwarebazaar", t.name, fam):
-                ok += 1
-        time.sleep(0.4)
-    print("malware added:", ok, "failed downloads:", fails)
+    ok = errors = missing = 0
+    new_nf = []
+    try:
+        for sha, fam in fresh + rest:
+            if ok >= want or errors > 60:   # only REAL errors (rate limit, network) stop the run
+                break
+            try:
+                data = mb_download(key, sha)
+            except NotFound:
+                missing += 1
+                new_nf.append(sha)
+                time.sleep(0.15)
+                continue
+            except Exception as e:
+                errors += 1
+                print("malware download error", sha[:12], str(e)[:120], "(errors so far: %d)" % errors)
+                time.sleep(2)
+                continue
+            if len(data) > MAX_APK:
+                continue
+            with tempfile.NamedTemporaryFile(suffix=".apk") as t:
+                t.write(data)
+                t.flush()
+                if add(store, sha, 1, "malwarebazaar", t.name, fam):
+                    ok += 1
+            time.sleep(0.4)
+    finally:
+        if new_nf:
+            with open(nf_path, "a") as f:
+                f.write("\n".join(new_nf) + "\n")
+    print("malware added:", ok, "| not in MalwareBazaar:", missing, "| real errors:", errors)
     return ok
 
 
