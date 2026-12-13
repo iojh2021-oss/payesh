@@ -54,13 +54,13 @@ def load_seen(store):
     return seen
 
 
-def add(store, sha, y, src, path):
+def add(store, sha, y, src, path, fam=""):
     f = features.extract(path)
     if f is None:
         return False
     dex, man, num = f
     with open(store, "a", encoding="utf-8") as out:
-        out.write(json.dumps({"s": sha, "y": y, "src": src, "vh": vocab.VOCAB_HASH, "t": int(time.time()),
+        out.write(json.dumps({"s": sha, "y": y, "src": src, "f": fam, "vh": vocab.VOCAB_HASH, "t": int(time.time()),
                               "d": features.pack_bits(dex), "m": features.pack_bits(man), "n": num}) + "\n")
     return True
 
@@ -96,10 +96,32 @@ def collect_benign(store, seen, want, seed):
     return ok
 
 
+def db_hashes():
+    """Hashes already collected by the app's own threat database (branch av-db): thousands, with family names where known."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "iojh2021-oss/payesh")
+    url = os.environ.get("AV_DB_URL", "https://raw.githubusercontent.com/%s/av-db/av-db.json" % repo)
+    j = json.loads(http(url, limit=80_000_000))
+    h = j.get("hashes", {})
+    items = h.items() if isinstance(h, dict) else ((x, "") for x in h)
+    return {k.lower(): (v if isinstance(v, str) else "") for k, v in items if isinstance(k, str) and len(k) == 64}
+
+
 def mb_hashes(key):
+    """{sha256: family}: the fresh MalwareBazaar export first, then everything in the app's database."""
     import build_db  # av-db/build_db.py (already parses the MalwareBazaar export)
-    text = build_db.http_get("https://mb-api.abuse.ch/v2/files/exports/%s/recent.csv" % key)
-    return list(build_db.parse_bazaar(text).keys())
+    out = {}
+    try:
+        text = build_db.http_get("https://mb-api.abuse.ch/v2/files/exports/%s/recent.csv" % key)
+        out.update(build_db.parse_bazaar(text))
+    except Exception as e:
+        print("export list failed:", str(e)[:100])
+    try:
+        for h, f in db_hashes().items():
+            out.setdefault(h, f)
+    except Exception as e:
+        print("database list failed:", str(e)[:100])
+    print("malware candidates:", len(out))
+    return out
 
 
 def mb_download(key, sha):
@@ -132,27 +154,30 @@ def collect_malware(store, seen, want, key):
     if not key:
         print("malware: ABUSECH_AUTH_KEY not set, skipped")
         return 0
-    hashes = [h for h in mb_hashes(key) if h not in seen]
-    random.Random(int(time.time())).shuffle(hashes)
+    cands = [(h, f) for h, f in mb_hashes(key).items() if h not in seen]
+    fresh = cands[:60]            # the export comes first: keep a few of the newest, shuffle the rest
+    rest = cands[60:]
+    random.Random(int(time.time())).shuffle(rest)
     ok = fails = 0
-    for sha in hashes:
-        if ok >= want or fails >= 25 and ok == 0:
+    for sha, fam in fresh + rest:
+        if ok >= want or fails > 400:
             break
         try:
             data = mb_download(key, sha)
         except Exception as e:
             fails += 1
-            print("malware download failed", sha[:12], str(e)[:100])
+            if fails <= 10 or fails % 50 == 0:
+                print("malware download failed", sha[:12], str(e)[:100], "(failures so far: %d)" % fails)
             continue
         if len(data) > MAX_APK:
             continue
         with tempfile.NamedTemporaryFile(suffix=".apk") as t:
             t.write(data)
             t.flush()
-            if add(store, sha, 1, "malwarebazaar", t.name):
+            if add(store, sha, 1, "malwarebazaar", t.name, fam):
                 ok += 1
         time.sleep(0.4)
-    print("malware added:", ok)
+    print("malware added:", ok, "failed downloads:", fails)
     return ok
 
 

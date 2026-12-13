@@ -8,6 +8,7 @@ The model is only written when it passes the quality gate (enough data, AUC, det
 test split). Otherwise nothing is published and the phones keep the previous model.
 """
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -54,8 +55,15 @@ def matrices(rows):
     return X, N, y
 
 
-def split_of(sha: str) -> int:
-    b = int(sha[:8], 16) % 100
+_NO_FAMILY = {"", "unknown", "n/a", "none", "-", "null"}
+
+
+def split_of(r) -> int:
+    """0 train / 1 validation / 2 test. Malware of one family always lands in the same split, so the test set measures
+    detection of families the model has never seen (near-duplicate samples would otherwise inflate every metric)."""
+    fam = (r.get("f") or "").strip().lower()
+    key = "fam:" + fam if (r.get("y") == 1 and fam not in _NO_FAMILY) else "sha:" + r["s"]
+    b = int(hashlib.sha256(key.encode("utf-8")).hexdigest()[:8], 16) % 100
     return 0 if b < 70 else (1 if b < 85 else 2)
 
 
@@ -183,7 +191,8 @@ def main():
     rows = load_store(a.store)
     nb = sum(1 for r in rows if r["y"] == 0)
     nm = sum(1 for r in rows if r["y"] == 1)
-    rep = {"vocab_hash": vocab.VOCAB_HASH, "n_benign": nb, "n_malware": nm, "published": False, "reason": ""}
+    fams = {(r.get("f") or "").strip().lower() for r in rows if r["y"] == 1} - _NO_FAMILY
+    rep = {"vocab_hash": vocab.VOCAB_HASH, "n_benign": nb, "n_malware": nm, "n_families": len(fams), "published": False, "reason": ""}
 
     def finish(reason=None):
         if reason:
@@ -202,7 +211,7 @@ def main():
         finish("not enough data: %d benign / %d malware (need %d / %d)" % (nb, nm, a.min_benign, a.min_malware))
 
     X, N, y = matrices(rows)
-    sp = np.array([split_of(r["s"]) for r in rows])
+    sp = np.array([split_of(r) for r in rows])
     mean = N[sp == 0].mean(0)
     std = N[sp == 0].std(0)
     Z = np.concatenate([X, (N - mean) / (std + 1e-6)], 1).astype(np.float32)

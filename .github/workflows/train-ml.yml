@@ -7,10 +7,10 @@ on:
     inputs:
       benign:
         description: "benign apps (F-Droid) to add in this run"
-        default: "400"
+        default: "600"
       malware:
         description: "malware samples (MalwareBazaar) to add in this run"
-        default: "400"
+        default: "600"
   schedule:
     - cron: "30 3 1 * *"
 permissions:
