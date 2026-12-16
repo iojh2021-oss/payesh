@@ -1,20 +1,20 @@
 {
   "schema": 2,
-  "version": 124,
-  "generated": "2026-12-16T08:33:11Z",
+  "version": 125,
+  "generated": "2026-12-16T21:03:18Z",
   "min_app": 1,
   "files": [
     {
       "name": "av-db.json",
-      "sha256": "de8495bf1cc9e9a1fef861519a93392cee487c80a9e06a9df42aa59eb9edb47a",
-      "size": 691050
+      "sha256": "fa147858708aa7890cab1d4957e07fc45a6331e1eebad30571a23988524ec8d0",
+      "size": 696171
     }
   ],
   "counts": {
-    "hashes": 4017,
+    "hashes": 4020,
     "packages": 615,
     "certs": 473,
-    "domains": 5834,
+    "domains": 5910,
     "entry_names": 7,
     "patterns": 0,
     "rules": 9
@@ -23,8 +23,8 @@
     {
       "name": "MalwareBazaar",
       "status": "ok",
-      "count": 56,
-      "new": 14
+      "count": 50,
+      "new": 2
     },
     {
       "name": "stalkerware-indicators",
@@ -34,8 +34,8 @@
     {
       "name": "ThreatFox",
       "status": "ok",
-      "count": 732,
-      "history": 4894
+      "count": 738,
+      "history": 4993
     },
     {
       "name": "ai-intel",
