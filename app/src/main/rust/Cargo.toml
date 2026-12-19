@@ -8,7 +8,7 @@ name = "payeshav"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-jni = "0.21"
+jni = "0.22"
 libc = "0.2"
 sha2 = "0.10"
 aho-corasick = "1"
