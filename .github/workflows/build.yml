@@ -50,7 +50,7 @@ jobs:
           shutil.copy('/tmp/av-db.json', 'app/src/main/assets/av-db.json')
           print('bundled AV database version', d.get('version'))
           PY
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: 8.7
       - name: Stable signing key (so updates install over the old app)
