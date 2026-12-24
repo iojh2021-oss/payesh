@@ -68,6 +68,19 @@ class PayeshVpnService : VpnService() {
         const val CLIENT_IP = "10.8.0.2"
         const val MTU = 1400
         private var crashHook = false
+        /** The running service (null when stopped); the UI uses it to apply firewall changes at once and to read the lockdown state. */
+        @Volatile var instance: PayeshVpnService? = null
+    }
+
+    val isUp: Boolean get() = running
+
+    /** (always-on VPN, "block connections without VPN") as reported by Android for this VPN. */
+    fun lockState(): Pair<Boolean, Boolean> = try { isAlwaysOn to isLockdownEnabled } catch (_: Exception) { false to false }
+
+    /** Cuts connections that are already open for apps that were just blocked. */
+    fun enforceFirewall() {
+        tcpFlows.values.toList().forEach { if (Firewall.isBlocked(it.uidv)) it.reset() }
+        udpFlows.values.toList().forEach { if (Firewall.isBlocked(it.uidv)) it.close() }
     }
 
     private var tun: ParcelFileDescriptor? = null
@@ -96,6 +109,8 @@ class PayeshVpnService : VpnService() {
         NetScan.init(this)
         DnsProxy.init(this)
         Blocker.init(this)
+        Firewall.init(this)
+        instance = this
         DnsProxy.protector = { s -> protect(s) }
         super.onCreate()
         Plog.init(this)
@@ -132,6 +147,7 @@ class PayeshVpnService : VpnService() {
 
     override fun onDestroy() {
         Plog.w("onDestroy")
+        instance = null
         DnsProxy.protector = null
         DnsProxy.closePool()
         closeTunnel()
@@ -140,8 +156,8 @@ class PayeshVpnService : VpnService() {
 
     private fun canRestart(): Boolean {
         val now = System.currentTimeMillis()
-        restarts.removeAll { now - it > 120_000 }
-        if (restarts.size >= 6) return false
+        restarts.removeAll { now - it > 30_000 }
+        if (restarts.size >= 3) return false   // another VPN keeps taking over: stop instead of fighting it
         restarts.add(now)
         return true
     }
@@ -242,6 +258,7 @@ class PayeshVpnService : VpnService() {
 
     private fun logStats() {
         val rt = Runtime.getRuntime()
+        try { Firewall.refresh(this) } catch (_: Exception) {}
         Plog.w(
             "stats tcp=${tcpFlows.size} udp=${udpFlows.size} threads=${Thread.activeCount()} " +
                 "rejected=$rejected mem=${(rt.totalMemory() - rt.freeMemory()) / 1048576}MB"
@@ -310,6 +327,7 @@ class PayeshVpnService : VpnService() {
     /** ICMP echo (ping): recorded and forwarded with the system ping tool. Android cannot tell which app sent it. */
     private fun handleIcmp(buf: ByteArray, ihl: Int, total: Int, cli: ByteArray, rem: ByteArray) {
         if (total < ihl + 8 || buf[ihl].toInt() != 8) return // echo requests only
+        if (Firewall.shouldDropIcmp()) { Firewall.dropped.value = Firewall.dropped.value + 1; return } // ping cannot be attributed to an app
         val len = total - ihl
         val msg = buf.copyOfRange(ihl, ihl + len)
         val c = Tracker.conn(-1, "ICMP", Pkt.ip(rem), 0)
@@ -414,26 +432,43 @@ class PayeshVpnService : VpnService() {
     inner class UdpFlow(val cli: ByteArray, val rem: ByteArray, val sp: Int, val dp: Int, val key: String) {
         private val remStr = Pkt.ip(rem)
         private var conn: Conn? = null
-        private var uidv = -1
+        @Volatile var uidv = -1
+        @Volatile private var dropAll = false
         private val ds = DatagramSocket()
         @Volatile private var closed = false
         @Volatile var lastAct = System.currentTimeMillis()
 
         init {
             protect(ds)
-            val uid = owner(OsConstants.IPPROTO_UDP, sp, rem, dp)
+            val uid = owner(OsConstants.IPPROTO_UDP, sp, rem, dp, Firewall.active)
             uidv = uid
             conn = Tracker.conn(uid, "UDP", remStr, dp)
-            ds.connect(InetAddress.getByAddress(rem), dp)
-            ds.soTimeout = if (dp == 53) (if (DnsProxy.enabled) 12000 else 5000) else 20000
-            if (!runAsync(Runnable { receiveLoop() })) {
+            if (Firewall.isBlocked(uid)) {
+                dropAll = true // blocked app: nothing is sent, nothing is received
+                Firewall.noteBlocked(applicationContext, uid, "$remStr:$dp", "UDP")
                 try { ds.close() } catch (_: Exception) {}
-                throw RejectedExecutionException("pool full")
+            } else {
+                ds.connect(InetAddress.getByAddress(rem), dp)
+                ds.soTimeout = if (dp == 53) (if (DnsProxy.enabled) 12000 else 5000) else 20000
+                if (!runAsync(Runnable { receiveLoop() })) {
+                    try { ds.close() } catch (_: Exception) {}
+                    throw RejectedExecutionException("pool full")
+                }
             }
         }
 
         fun send(d: ByteArray, off: Int, len: Int) {
             lastAct = System.currentTimeMillis()
+            if (dropAll) return
+            if (uidv < 0 && Firewall.active) { // owner unknown at first (lookup race): ask again before letting anything out
+                uidv = owner(OsConstants.IPPROTO_UDP, sp, rem, dp, true)
+                if (Firewall.isBlocked(uidv)) {
+                    dropAll = true
+                    Firewall.noteBlocked(applicationContext, uidv, "$remStr:$dp", "UDP")
+                    try { ds.close() } catch (_: Exception) {}
+                    return
+                }
+            }
             try {
                 if (dp == 53 && Blocker.enabled) {
                     val q = d.copyOfRange(off, off + len)
@@ -508,6 +543,7 @@ class PayeshVpnService : VpnService() {
         private val writer = SerialExec { runAsync(it) }
         private var socket: Socket? = null
         private var conn: Conn? = null
+        @Volatile var uidv = -1
         private var clientNext = 0L
         private var mySeq = 0L
         private var acked = 0L
@@ -544,7 +580,16 @@ class PayeshVpnService : VpnService() {
             val s = Socket()
             try {
                 val uid = owner(OsConstants.IPPROTO_TCP, sp, rem, dp, true)
+                uidv = uid
                 conn = Tracker.conn(uid, "TCP", remStr, dp)
+                if (Firewall.isBlocked(uid)) {
+                    // no socket is ever opened for a blocked app: the app just sees the connection refused
+                    Firewall.noteBlocked(applicationContext, uid, "$remStr:$dp", "TCP")
+                    lock.withLock { send(Pkt.RST or Pkt.ACK, 0, clientNext) }
+                    try { s.close() } catch (_: Exception) {}
+                    doClose()
+                    return
+                }
                 protect(s)
                 s.connect(InetSocketAddress(InetAddress.getByAddress(rem), dp), 10000)
                 s.tcpNoDelay = true

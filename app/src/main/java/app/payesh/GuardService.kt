@@ -191,6 +191,7 @@ class GuardService : Service() {
     private fun onPkg(i: Intent) {
         val pkg = i.data?.schemeSpecificPart ?: return
         val replaced = i.action == Intent.ACTION_PACKAGE_REPLACED
+        try { Firewall.refresh(this) } catch (_: Exception) {}
         if (!replaced && i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
         work?.execute { checkPackage(pkg, replaced) }
     }

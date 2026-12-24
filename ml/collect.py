@@ -205,13 +205,49 @@ def collect_malware(store, seen, want, key):
     return ok
 
 
+def merge_contrib(store, directory):
+    """Adds benign feature rows exported from phones (ml/contrib/*.jsonl) to the store. Only label 0 and the current vocabulary are accepted."""
+    import glob
+    import re
+    seen = load_seen(store)
+    n = len(vocab.NUM_FEATURES)
+    added = skipped = 0
+    with open(store, "a", encoding="utf-8") as out:
+        for path in sorted(glob.glob(os.path.join(directory, "*.jsonl"))):
+            for line in open(path, encoding="utf-8"):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                    ok = (r.get("y") == 0 and r.get("vh") == vocab.VOCAB_HASH and re.fullmatch(r"[0-9a-f]{64}", r.get("s", "")) and
+                          re.fullmatch(r"[0-9a-f]*", r.get("d", "x")) and re.fullmatch(r"[0-9a-f]*", r.get("m", "x")) and
+                          len(r.get("n", [])) == n and all(isinstance(x, (int, float)) for x in r["n"]))
+                except (ValueError, AttributeError, TypeError):
+                    ok = False
+                if not ok or r["s"] in seen:
+                    skipped += 1
+                    continue
+                seen.add(r["s"])
+                out.write(json.dumps({"s": r["s"], "y": 0, "src": "device", "f": "", "vh": r["vh"], "d": r["d"], "m": r["m"], "n": r["n"]}) + "\n")
+                added += 1
+    print("contributed benign rows added:", added, "skipped:", skipped)
+    return added
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", required=True)
     ap.add_argument("--benign", type=int, default=400)
     ap.add_argument("--malware", type=int, default=400)
+    ap.add_argument("--contrib", default="")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.store) or ".", exist_ok=True)
+    if a.contrib:
+        open(a.store, "a").close()
+        merge_contrib(a.store, a.contrib)
+    if a.benign == 0 and a.malware == 0:
+        return
     seen = load_seen(a.store)
     print("store has", len(seen), "samples for vocab", vocab.VOCAB_HASH)
     try:

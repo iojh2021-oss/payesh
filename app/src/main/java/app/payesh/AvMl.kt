@@ -1,6 +1,11 @@
 package app.payesh
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.os.Build
+import android.os.Environment
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 
@@ -105,6 +110,60 @@ object AvMl {
         }
         status.value = msg
         return msg
+    }
+
+    private fun salt(ctx: Context): String {
+        val pr = p(ctx)
+        pr.getString("salt", null)?.let { return it }
+        val b = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        val v = b.joinToString("") { "%02x".format(it) }
+        pr.edit().putString("salt", v).apply()
+        return v
+    }
+
+    /**
+     * Training data for the model, written next to the event log by the existing "save to Download" action: the features (only bits and
+     * numbers, no names, no APK hash, no file) of apps the user trusts or that came from Google Play. The id is a salted hash that only
+     * this phone can reproduce, so a public data set cannot reveal which apps are installed. Blocking: call from a background thread.
+     */
+    @Suppress("DEPRECATION")
+    fun exportBenign(ctx: Context): String {
+        val app = ctx.applicationContext
+        val m = model(app) ?: return "داده‌های آموزش مدل ذخیره نشد: اول مدل را از کارت یادگیری ماشین دریافت کن"
+        val pm = app.packageManager
+        val trusted = AvPrefs.trusted(app)
+        val salt = salt(app)
+        val rows = StringBuilder()
+        var n = 0
+        val pkgs = try { pm.getInstalledPackages(0) } catch (_: Exception) { return "فهرست برنامه‌ها خوانده نشد" }
+        for (pi in pkgs) {
+            if (n >= 300) break
+            val ai = pi.applicationInfo ?: continue
+            val pkg = pi.packageName
+            if (pkg == app.packageName) continue
+            val system = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val installer = try {
+                if (Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(pkg).installingPackageName else pm.getInstallerPackageName(pkg)
+            } catch (_: Exception) { null }
+            if (!(pkg in trusted || (!system && installer == "com.android.vending"))) continue
+            val f = File(ai.sourceDir)
+            val v = try { MlFeatures.extract(m, f) } catch (_: Exception) { null } ?: continue
+            val sha = Av.sha256(f) ?: continue
+            val id = java.security.MessageDigest.getInstance("SHA-256").digest((salt + sha).toByteArray()).joinToString("") { "%02x".format(it) }
+            val num = JSONArray(); for (x in v.num) num.put(x.toDouble())
+            rows.append(JSONObject().put("s", id).put("y", 0).put("src", "device").put("f", "").put("vh", m.vocabHash)
+                .put("d", MlFeatures.packBits(v.dexHit)).put("m", MlFeatures.packBits(v.manHit)).put("n", num).toString()).append('\n')
+            n++
+        }
+        if (n == 0) return "برنامه‌ای برای ذخیرهٔ ویژگی‌ها نبود (برنامه‌های مورد اعتماد یا نصب‌شده از Google Play)"
+        return try {
+            val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            dir.mkdirs()
+            File(dir, "payesh-ml-benign.jsonl").writeText(rows.toString(), Charsets.UTF_8)
+            "ویژگی‌های $n برنامه در payesh-ml-benign.jsonl ذخیره شد"
+        } catch (e: Exception) {
+            "ذخیرهٔ ویژگی‌ها ناموفق: " + e.javaClass.simpleName
+        }
     }
 
     /** Short description for the UI. */

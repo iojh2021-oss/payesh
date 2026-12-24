@@ -148,6 +148,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
         item { BlockCard(ctx) }
         item { LogCard(ctx) }
         item { MlCard(ctx) }
+        item { QuarantineEntryCard(ctx) }
         item { NetScanCard(ctx) }
         item { DnsCard(ctx) }
         item { UpdateCard(ctx) }

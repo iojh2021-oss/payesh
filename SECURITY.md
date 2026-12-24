@@ -19,3 +19,12 @@ steps to reproduce and, if you can, a proof of concept. I aim to answer within 7
 ## Known limits
 The app runs without root. It cannot see the kernel, block an install before it happens, or stop an app that resolves DNS itself or uses fixed IPs.
 It is not a replacement for a commercial endpoint-protection product.
+
+## Firewall and quarantine (manual)
+- A blocked app gets no socket from the VPN. This is enforced in user space inside the Payesh VPN: it does not hold if the VPN is not running
+  (use Android's Always-on + "Block connections without VPN"), if another VPN replaces it, or against apps with root/system privileges.
+- ICMP cannot be attributed to an app; it is dropped for everyone while a rule exists (switchable).
+- Quarantined files: AES-256-GCM, per-item random key wrapped by an Android Keystore key, 64 KiB authenticated chunks (reordering, truncation and
+  appending are detected). Paths are validated when a container is written and again when it is read.
+- Sealed export (`.pqv`): hybrid ML-KEM-768 + X25519 (key = SHA3-256 over both secrets, both ciphertexts and both public keys), AES-256-GCM.
+  The ML-KEM code is Bouncy Castle's; no external audit of this construction has been done.

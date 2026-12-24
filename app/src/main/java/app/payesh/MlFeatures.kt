@@ -62,6 +62,13 @@ object MlFeatures {
         }
     } catch (_: Exception) { null }
 
+    /** Bit i -> value 1 shl i, written as lowercase hex without leading zeros ("0" when empty): the format of ml/features.pack_bits. */
+    fun packBits(bits: BooleanArray): String {
+        var n = java.math.BigInteger.ZERO
+        for (i in bits.indices) if (bits[i]) n = n.setBit(i)
+        return n.toString(16)
+    }
+
     fun numeric(apkBytes: Long, entries: List<Pair<String, Long>>): FloatArray {
         var nDex = 0; var dexBytes = 0L; var so = 0; var embedded = 0; var v1 = 0
         for ((name, size) in entries) {

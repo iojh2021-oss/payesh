@@ -114,6 +114,24 @@ class T(unittest.TestCase):
             rows = [json.loads(l) for l in open(store)]
             self.assertTrue(all(r["y"] == 1 and r["f"].startswith("fam") for r in rows))
 
+    def test_merge_contrib_accepts_only_valid_benign_rows(self):
+        import collect
+        with tempfile.TemporaryDirectory() as d:
+            c = os.path.join(d, "contrib"); os.makedirs(c)
+            n = len(vocab.NUM_FEATURES)
+            def row(s, y=0, vh=None, num=None):
+                return json.dumps({"s": s, "y": y, "src": "device", "f": "", "vh": vh or vocab.VOCAB_HASH, "d": "1f", "m": "0", "n": num if num is not None else [0.1] * n})
+            good1, good2 = "a" * 64, "b" * 64
+            lines = [row(good1), row(good1), row(good2), row("c" * 64, y=1), row("d" * 64, vh="deadbeefdeadbeef"),
+                     row("e" * 64, num=[0.1]), row("xyz"), "not json"]
+            open(os.path.join(c, "p.jsonl"), "w").write("\n".join(lines) + "\n")
+            store = os.path.join(d, "f.jsonl"); open(store, "w").close()
+            self.assertEqual(collect.merge_contrib(store, c), 2)
+            self.assertEqual(collect.merge_contrib(store, c), 0)      # idempotent
+            rows = [json.loads(l) for l in open(store)]
+            self.assertEqual({r["s"] for r in rows}, {good1, good2})
+            self.assertTrue(all(r["y"] == 0 for r in rows))
+
     def test_bit_packing(self):
         for n in (0, 1, 7, 8, 63, 300):
             bits = [random.randint(0, 1) for _ in range(n)]

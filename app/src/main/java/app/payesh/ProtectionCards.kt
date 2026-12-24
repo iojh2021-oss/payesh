@@ -53,11 +53,15 @@ fun LogCard(ctx: Context) {
         Text("گزارش رویدادها (JSON Lines)", color = Color.White, fontWeight = FontWeight.Bold)
         Text(
             "همهٔ هشدارها و اعلان‌های آنتی‌ویروس داخل گوشی در یک فایل JSON Lines نگه داشته می‌شوند (حداکثر حدود ۲ مگابایت). " +
-                "با دکمهٔ زیر در پوشهٔ Download ذخیره می‌شود تا به SIEM یا ابزار لاگ خودت بدهی. چیزی خودکار ارسال نمی‌شود.",
+                "با دکمهٔ زیر در پوشهٔ Download ذخیره می‌شود تا به SIEM یا ابزار لاگ خودت بدهی. چیزی خودکار ارسال نمی‌شود. " +
+                "کنارش فایل دومی (payesh-ml-benign.jsonl) هم نوشته می‌شود: فقط بیت‌های ویژگیِ برنامه‌های «مورد اعتماد» و نصب‌شده از Google Play، برای آموزش مدل؛ بدون نام برنامه و بدون خود فایل.",
             color = Muted, fontSize = 11.sp
         )
         Spacer(Modifier.height(8.dp))
-        AvBtn("ذخیره در Download", false, Accent, Modifier.fillMaxWidth()) { msg = EventLog.export(ctx) }
+        AvBtn("ذخیره در Download", false, Accent, Modifier.fillMaxWidth()) {
+            msg = "در حال ذخیره…"
+            kotlin.concurrent.thread(name = "export", isDaemon = true) { msg = EventLog.export(ctx) + "\n" + AvMl.exportBenign(ctx) }
+        }
         if (msg.isNotEmpty()) Text(msg, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }

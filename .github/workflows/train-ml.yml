@@ -53,6 +53,9 @@ jobs:
           MB_DOWNLOAD_URL: ${{ vars.MB_DOWNLOAD_URL }}
         run: python3 src/ml/collect.py --store data/features.jsonl --benign "${{ inputs.benign || '400' }}" --malware "${{ inputs.malware || '400' }}"
 
+      - name: Merge benign features exported from phones (ml/contrib/*.jsonl)
+        run: python3 src/ml/collect.py --store data/features.jsonl --benign 0 --malware 0 --contrib src/ml/contrib
+
       - name: Train and evaluate (the quality gate decides whether anything is published)
         id: train
         run: python3 src/ml/train.py --store data/features.jsonl --out model/model.pmlm --report model/report.json

@@ -66,6 +66,13 @@ class MlTest {
         repeat(200) { MlModel.parse(ByteArray(rnd.nextInt(2000)).also { rnd.nextBytes(it) }) }
     }
 
+    @Test fun packBitsMatchesPythonHexFormat() {
+        assertEquals("0", MlFeatures.packBits(BooleanArray(5)))
+        assertEquals("5", MlFeatures.packBits(booleanArrayOf(true, false, true)))
+        assertEquals("100", MlFeatures.packBits(BooleanArray(9).also { it[8] = true }))
+        assertEquals("1f", MlFeatures.packBits(BooleanArray(8).also { for (i in 0..4) it[i] = true }))
+    }
+
     @Test fun numericFeaturesFollowTheZipDirectory() {
         val n = MlFeatures.numeric(1000, listOf("classes.dex" to 500L, "classes2.dex" to 100L, "lib/arm64-v8a/a.so" to 5L, "assets/x.jar" to 9L,
             "META-INF/CERT.RSA" to 3L, "AndroidManifest.xml" to 7L))
