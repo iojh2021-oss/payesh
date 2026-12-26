@@ -99,7 +99,7 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
     var onlyBg by remember { mutableStateOf(false) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(15_000); tick++ } }
-    val granted = remember(tick) { Fg.granted(ctx) }
+    val granted = remember(tick) { UsageAccess.granted(ctx) }
     val apps by produceState<List<SApp>>(emptyList(), hours, tick) {
         value = withContext(Dispatchers.IO) { SysStats.load(ctx, hours) }
     }
@@ -271,7 +271,7 @@ private fun reportText(ctx: Context): String {
     val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (_: Exception) { "?" }
     val sb = StringBuilder()
     sb.append("Payesh v$ver | Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}) | ${Build.MANUFACTURER} ${Build.MODEL}\n")
-    sb.append("VPN running=${Tracker.running.value} usageAccess=${Fg.granted(ctx)} allFiles=${Dedup.hasAccess(ctx)}\n")
+    sb.append("VPN running=${Tracker.running.value} usageAccess=${UsageAccess.granted(ctx)} allFiles=${Dedup.hasAccess(ctx)}\n")
     sb.append("AV guard=${AvState.enabled.value} db=v${AvDbStore.info.value.version} score=${AvState.score.value}\n")
     sb.append("---\n")
     Plog.tail(120).forEach { sb.append(it).append('\n') }

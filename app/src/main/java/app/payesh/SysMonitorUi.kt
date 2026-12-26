@@ -376,7 +376,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                             Text(fmt(a.total), color = Fg, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
                     }
-                } else if (!Fg.granted(ctx)) {
+                } else if (!UsageAccess.granted(ctx)) {
                     Text("برای دیدن حجم هر برنامه، دسترسی Usage access را برای پایش فعال کن.", color = Muted, fontSize = 11.sp)
                 }
             }

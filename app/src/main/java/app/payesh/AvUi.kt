@@ -925,7 +925,7 @@ fun GuardCard(ctx: Context) {
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(2000); tick++ } }
     val files = remember(tick) { Dedup.hasAccess(ctx) }
-    val usage = remember(tick) { Fg.granted(ctx) }
+    val usage = remember(tick) { UsageAccess.granted(ctx) }
     val notif = remember(tick) { try { ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled() } catch (_: Exception) { true } }
 
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
