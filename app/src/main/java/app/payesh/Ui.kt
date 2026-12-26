@@ -55,17 +55,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Palette taken from the reference design: near-black surfaces + neon lime accent + white "ticket" paper
-val Fg = Color(0xFF1A1A1A)
-val Bg = Color(0xFFFFFFFF)
-val CardBg = Color(0xFFF4F4F4)
-val Accent = Color(0xFF1A1A1A)
-val OnAccent = Color(0xFFFFFFFF)
-val Paper = Color(0xFFF4F4F4)
-val Ink = Color(0xFF14160F)
-val Orange = Color(0xFFB45F00)
-val Violet = Color(0xFF6B4FD8)
-val Muted = Color(0xFF6B6B6B)
+// Black-and-tan palette: coat black, mahogany tan, dusk and amber
+val Fg = Color(0xFFF4EAE1)
+val Bg = Color(0xFF120E0C)
+val CardBg = Color(0xFF1F1815)
+val Accent = Color(0xFFD08A45)
+val OnAccent = Color(0xFF1A100A)
+val Paper = Color(0xFF29201B)
+val Ink = Color(0xFFF4EAE1)
+val Orange = Color(0xFFFF8A5C)
+val Violet = Color(0xFFC3AEDB)
+val Muted = Color(0xFFAD9C90)
 
 enum class Filter(val label: String) {
     ALL("همه"), ACTIVE("فعال"), DL("دانلود"), USER("غیرسیستمی"), SYS("سیستمی"), IDLE("بدون ترافیک")
@@ -363,7 +363,7 @@ fun AppRow(a: AppUi, running: Boolean) {
                 Image(a.icon, null, Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)))
             } else {
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFDCDCDC)),
+                    Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A2D25)),
                     contentAlignment = Alignment.Center
                 ) { Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold) }
             }
@@ -422,7 +422,7 @@ fun Ticket(a: AppUi) {
         Text(ltr(a.pkg), color = Muted, fontSize = 11.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
         Canvas(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(2.dp)) {
             drawLine(
-                Color(0xFF5F5F5F), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 3f,
+                Color(0xFF8A7568), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 3f,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 12f))
             )
         }
@@ -447,7 +447,7 @@ fun Ticket(a: AppUi) {
 fun ConnRow(c: ConnUi) {
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(if (c.active) Color(0xFF3A9E00) else Muted))
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (c.active) Color(0xFF6BE34A) else Muted))
             Spacer(Modifier.width(8.dp))
             Text(
                 ltr(c.dest), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -460,7 +460,7 @@ fun ConnRow(c: ConnUi) {
             "پورت ${portName(c.port)}" + if (c.dest != c.ip) "  •  ${ltr(c.ip)}" else "",
             color = Muted, fontSize = 11.sp
         )
-        if (c.url != null) Text(ltr("URL: ${c.url}"), color = Color(0xFFB45F00), fontSize = 11.sp, maxLines = 2)
+        if (c.url != null) Text(ltr("URL: ${c.url}"), color = Color(0xFFE8A862), fontSize = 11.sp, maxLines = 2)
         Text(
             "دریافت ${fmt(c.down)}   ارسال ${fmt(c.up)}" + if (c.rate > 1024) "   ⚡ ${fmt(c.rate)}/s" else "",
             color = Muted, fontSize = 11.sp

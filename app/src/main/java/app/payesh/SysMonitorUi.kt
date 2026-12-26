@@ -56,7 +56,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private val SmRed = Color(0xFFD93036)
+private val SmRed = Color(0xFFFF5C63)
 private val SmCyan = Color(0xFF0A72B8)
 private const val HIST = 60
 
@@ -170,7 +170,7 @@ private fun SmChip(text: String, color: Color = Muted) = Badge(text, color)
 private fun SmCoreGrid(cores: List<CoreInfo>, estimated: Boolean) {
     Row(Modifier.fillMaxWidth().height(118.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         cores.forEach { c ->
-            val col = if (!c.online) Color(0xFFCFCFCF) else smLoadColor(c.pct)
+            val col = if (!c.online) Color(0xFF3A2D25) else smLoadColor(c.pct)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
                     Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Fg.copy(alpha = .06f)),
@@ -365,7 +365,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                         val icon = remember(a.pkg) { History.icon(ctx, a.pkg) }
                         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (icon != null) Image(icon, null, Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)))
-                            else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFDCDCDC)), contentAlignment = Alignment.Center) {
+                            else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF3A2D25)), contentAlignment = Alignment.Center) {
                                 Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold)
                             }
                             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
@@ -441,7 +441,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                     val icon = remember(a.pkg) { History.icon(ctx, a.pkg) }
                     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (icon != null) Image(icon, null, Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)))
-                        else Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFFDCDCDC)), contentAlignment = Alignment.Center) {
+                        else Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF3A2D25)), contentAlignment = Alignment.Center) {
                             Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold)
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {

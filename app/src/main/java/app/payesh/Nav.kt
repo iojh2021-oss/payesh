@@ -41,7 +41,7 @@ fun PageSwitch(page: Int, onPage: (Int) -> Unit) {
 @Composable
 fun PayeshNavBar(page: Int, onPage: (Int) -> Unit) {
     val group = when (page) { 0, 1, 7 -> 0; 5, 2, 3 -> 5; 8 -> 4; else -> page }
-    Row(Modifier.fillMaxWidth().background(Color(0xFFFFFFFF)).padding(8.dp)) {
+    Row(Modifier.fillMaxWidth().background(CardBg).padding(8.dp)) {
         for ((p, t) in listOf(4 to "خانه", 6 to "محافظت", 0 to "شبکه", 5 to "ابزار")) {
             Column(Modifier.weight(1f).clickable { onPage(p) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.width(48.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (group == p) Accent else Color(0xFFE2E2E2)))

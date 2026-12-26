@@ -217,7 +217,7 @@ fun HRow(a: HApp) {
                 Image(icon, null, Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)))
             } else {
                 Box(
-                    Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFDCDCDC)),
+                    Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A2D25)),
                     contentAlignment = Alignment.Center
                 ) { Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold) }
             }

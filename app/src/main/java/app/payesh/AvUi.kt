@@ -73,7 +73,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val Danger = Color(0xFFD93036)
+private val Danger = Color(0xFFFF5C63)
 
 private fun scoreColor(s: Int): Color = when {
     s < 0 -> Muted
@@ -87,7 +87,7 @@ fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
     val x by animateDpAsState(if (on) 24.dp else 3.dp, label = "toggle")
     Box(
         Modifier.width(54.dp).height(30.dp).clip(RoundedCornerShape(15.dp))
-            .background(if (on) Accent else Color(0xFFDCDCDC)).clickable { onChange(!on) }
+            .background(if (on) Accent else Color(0xFF3A2D25)).clickable { onChange(!on) }
     ) {
         Box(
             Modifier.offset(x = x, y = 3.dp).size(24.dp).clip(CircleShape)

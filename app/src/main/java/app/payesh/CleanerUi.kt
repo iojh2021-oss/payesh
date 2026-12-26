@@ -70,7 +70,7 @@ import java.util.Locale
 private val TYPE_LABELS = listOf("همه", "تصویر", "ویدیو", "صوت", "سند", "فشرده / برنامه", "سایر")
 
 private fun typeColor(t: Int): Color = when (t) {
-    1 -> Accent; 2 -> Violet; 3 -> Orange; 4 -> Color(0xFF0A72B8); 5 -> Color(0xFF9C36B5); else -> Muted
+    1 -> Accent; 2 -> Violet; 3 -> Orange; 4 -> Color(0xFF5AB4E8); 5 -> Color(0xFFD58AE8); else -> Muted
 }
 
 private fun typeIcon(t: Int): ImageVector = when (t) {
