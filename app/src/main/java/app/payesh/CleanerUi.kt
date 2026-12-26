@@ -70,7 +70,7 @@ import java.util.Locale
 private val TYPE_LABELS = listOf("همه", "تصویر", "ویدیو", "صوت", "سند", "فشرده / برنامه", "سایر")
 
 private fun typeColor(t: Int): Color = when (t) {
-    1 -> Accent; 2 -> Violet; 3 -> Orange; 4 -> Color(0xFF7DD3FC); 5 -> Color(0xFFF0ABFC); else -> Muted
+    1 -> Accent; 2 -> Violet; 3 -> Orange; 4 -> Color(0xFF0A72B8); 5 -> Color(0xFF9C36B5); else -> Muted
 }
 
 private fun typeIcon(t: Int): ImageVector = when (t) {
@@ -112,7 +112,7 @@ fun CleanerScreen(page: Int, onPage: (Int) -> Unit) {
     ) {
         item {
             Text(
-                "پاکسازی\nفایل‌های تکراری", color = Color.White, fontSize = 34.sp,
+                "پاکسازی\nفایل‌های تکراری", color = Fg, fontSize = 34.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.padding(vertical = 6.dp)
             )
         }
@@ -128,7 +128,7 @@ fun CleanerScreen(page: Int, onPage: (Int) -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Text(
                     "برای اسکن و حذف نسخه‌های اضافه، دسترسی «همهٔ فایل‌ها» لازم است. اینجا بزن و برای «پایش» فعالش کن.",
-                    color = Color.White, fontSize = 12.sp
+                    color = Fg, fontSize = 12.sp
                 )
             }
         }
@@ -167,7 +167,7 @@ fun CleanerScreen(page: Int, onPage: (Int) -> Unit) {
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         containerColor = CardBg,
-        title = { Text("حذف نسخه‌های اضافه؟", color = Color.White, fontWeight = FontWeight.Bold) },
+        title = { Text("حذف نسخه‌های اضافه؟", color = Fg, fontWeight = FontWeight.Bold) },
         text = {
             Text(
                 "$delCount فایل (${fmt(delBytes)}) حذف می‌شود. از هر گروه یک فایل اصلی باقی می‌ماند. این کار برگشت‌پذیر نیست.",
@@ -181,7 +181,7 @@ fun CleanerScreen(page: Int, onPage: (Int) -> Unit) {
             )
         },
         dismissButton = {
-            Text("انصراف", color = Color.White, modifier = Modifier.clickable { confirm = false }.padding(12.dp))
+            Text("انصراف", color = Fg, modifier = Modifier.clickable { confirm = false }.padding(12.dp))
         }
     )
 }
@@ -282,7 +282,7 @@ fun GroupCard(g: DGroup) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    File(keepFile.path).name, color = Color.White, fontWeight = FontWeight.Bold,
+                    File(keepFile.path).name, color = Fg, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Text("${g.files.size} نسخه • هر کدام ${fmt(g.size)}", color = Muted, fontSize = 11.sp)
@@ -310,7 +310,7 @@ fun CopyRow(g: DGroup, f: DFile) {
     val willDelete = !isKeep && f.path !in g.skip
     val fi = File(f.path)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = .05f))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Fg.copy(alpha = .05f))
             .clickable(enabled = !isKeep) { if (willDelete) g.skip.add(f.path) else g.skip.remove(f.path) }
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -322,11 +322,11 @@ fun CopyRow(g: DGroup, f: DFile) {
             contentAlignment = Alignment.Center
         ) {
             if (isKeep) Icon(Icons.Rounded.Check, null, tint = OnAccent, modifier = Modifier.size(16.dp))
-            else if (willDelete) Icon(Icons.Rounded.Delete, null, tint = Color.Black, modifier = Modifier.size(14.dp))
+            else if (willDelete) Icon(Icons.Rounded.Delete, null, tint = OnAccent, modifier = Modifier.size(14.dp))
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(fi.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(fi.name, color = Fg, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(ltr(fi.parent ?: ""), color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(ltr(SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US).format(Date(f.modified))), color = Muted, fontSize = 10.sp)
         }

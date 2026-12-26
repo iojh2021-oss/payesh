@@ -141,7 +141,7 @@ fun LockScreen(ctx: Context) {
         Modifier.fillMaxSize().background(Bg).padding(24.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("پایش قفل است", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        Text("پایش قفل است", color = Fg, fontWeight = FontWeight.Bold, fontSize = 22.sp)
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
             pw, { pw = it }, label = { Text("رمز عبور") }, singleLine = true,
@@ -168,7 +168,7 @@ fun AppLockCard(ctx: Context) {
     var msg by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("قفل برنامه با رمز", color = Color.White, fontWeight = FontWeight.Bold)
+        Text("قفل برنامه با رمز", color = Fg, fontWeight = FontWeight.Bold)
         Text(
             "رمز می‌تواند حروف، عدد و نمادها (مثل * & £ # ! + × %) باشد، حداقل ${AppLock.MIN_LEN} نویسه. " +
                 "این قفل فقط ورود به خود برنامه است، نه قفل صفحهٔ اندروید. رمز فراموش‌شده بازیابی نمی‌شود (فقط با پاک کردن داده‌های برنامه).",

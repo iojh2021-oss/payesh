@@ -37,7 +37,7 @@ fun VtCard(ctx: Context) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
         Row {
             Column(Modifier.weight(1f)) {
-                Text("بررسی ابری VirusTotal", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("بررسی ابری VirusTotal", color = Fg, fontWeight = FontWeight.Bold)
                 Text(
                     "اختیاری و پیش‌فرض خاموش. فقط هش SHA-256 برنامه‌ها و فایل‌های اجرایی (APK و …) پرسیده می‌شود؛ خود فایل هرگز آپلود نمی‌شود. " +
                         "کلید رایگان ۴ پرسش در دقیقه و ۵۰۰ در روز اجازه می‌دهد؛ برنامه خودش فاصله می‌گذارد.",

@@ -32,7 +32,7 @@ fun BlockCard(ctx: Context) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
         Row {
             Column(Modifier.weight(1f)) {
-                Text("مسدودسازی دامنه‌های مخرب", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("مسدودسازی دامنه‌های مخرب", color = Fg, fontWeight = FontWeight.Bold)
                 Text(
                     "وقتی VPN پایش روشن است، پرسش DNS برای دامنه‌های بدافزار/C2 پایگاه تهدیدها با «دامنه وجود ندارد» پاسخ داده می‌شود و اتصال شکل نمی‌گیرد. " +
                         "برنامه‌ای که خودش DNS را حل می‌کند (DoH داخلی یا IP ثابت) از این راه مسدود نمی‌شود. اگر سایتی اشتباهی بسته شد، این کلید را خاموش کن.",
@@ -50,7 +50,7 @@ fun BlockCard(ctx: Context) {
 fun LogCard(ctx: Context) {
     var msg by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("گزارش رویدادها (JSON Lines)", color = Color.White, fontWeight = FontWeight.Bold)
+        Text("گزارش رویدادها (JSON Lines)", color = Fg, fontWeight = FontWeight.Bold)
         Text(
             "همهٔ هشدارها و اعلان‌های آنتی‌ویروس داخل گوشی در یک فایل JSON Lines نگه داشته می‌شوند (حداکثر حدود ۲ مگابایت). " +
                 "با دکمهٔ زیر در پوشهٔ Download ذخیره می‌شود تا به SIEM یا ابزار لاگ خودت بدهی. چیزی خودکار ارسال نمی‌شود. " +
@@ -75,7 +75,7 @@ fun MlCard(ctx: Context) {
     val last by AvMl.last.collectAsState()
     val st by AvMl.status.collectAsState()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("تحلیل یادگیری ماشین (روی گوشی)", color = Color.White, fontWeight = FontWeight.Bold)
+        Text("تحلیل یادگیری ماشین (روی گوشی)", color = Fg, fontWeight = FontWeight.Bold)
         Text(
             "یک شبکهٔ عصبی کوچک که در GitHub Actions روی نمونه‌های واقعی آموزش می‌بیند، امضا می‌شود و کاملاً آفلاین روی گوشی اجرا می‌شود. " +
                 "فقط برای APKهای دانلودشده و برنامه‌های نصب‌شده از خارج Google Play. «سایه» یعنی فقط ثبت در گزارش رویدادها، بدون اثر روی هشدارها. " +

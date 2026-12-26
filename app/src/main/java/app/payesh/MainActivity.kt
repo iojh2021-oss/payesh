@@ -15,7 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = CardBg)) {
+                MaterialTheme(colorScheme = lightColorScheme(primary = Accent, onPrimary = OnAccent, background = Bg, surface = CardBg, onBackground = Fg, onSurface = Fg)) {
                     val locked by AppLock.locked.collectAsState()
                     if (locked) LockScreen(this@MainActivity) else PayeshApp(vm, ::toggle, ::openUsage, ::openVpnSettings)
                 }
