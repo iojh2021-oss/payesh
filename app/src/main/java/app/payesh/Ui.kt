@@ -89,17 +89,19 @@ fun portName(p: Int): String = when (p) {
 fun PayeshApp(vm: MainVM, onToggle: () -> Unit, onUsage: () -> Unit, onVpnSettings: () -> Unit) {
     val apps by vm.apps.collectAsState()
     val running by Tracker.running.collectAsState()
-    var page by remember { mutableStateOf(0) }
+    var page by remember { mutableStateOf(4) }
+    androidx.activity.compose.BackHandler(page != 4) { page = 4 }
     val down = apps.sumOf { it.down }
     val up = apps.sumOf { it.up }
     val activeCount = apps.count { it.active }
 
-    Box(Modifier.fillMaxSize().background(Bg)) {
+    Column(Modifier.fillMaxSize().background(Bg)) {
+    Box(Modifier.weight(1f).fillMaxWidth()) {
         if (page == 0) LiveScreen(vm, apps, running, page, { page = it }, onUsage, onVpnSettings)
         else if (page == 1) HistoryScreen(page) { page = it }
         else if (page == 2) SysStatsScreen(page) { page = it }
         else if (page == 3) CleanerScreen(page) { page = it }
-        else if (page == 4) AntivirusScreen(page) { page = it }
+        else if (page == 4 || page >= 6) AntivirusScreen(page) { page = it }
         else SysMonitorScreen(page) { page = it }
 
         // Bottom bar (like the "Buy Ticket" bar in the reference)
@@ -134,28 +136,10 @@ fun PayeshApp(vm: MainVM, onToggle: () -> Unit, onUsage: () -> Unit, onVpnSettin
             }
         }
     }
-}
-
-@Composable
-fun PageSwitch(page: Int, onPage: (Int) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg)
-            .horizontalScroll(rememberScrollState()).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        listOf("زنده", "تاریخچه", "آمار سیستم", "پاکسازی", "آنتی‌ویروس", "مانیتور سیستم").forEachIndexed { i, t ->
-            val sel = page == i
-            Box(
-                Modifier.clip(RoundedCornerShape(16.dp))
-                    .background(if (sel) Accent else Color.Transparent)
-                    .clickable { onPage(i) }.padding(horizontal = 18.dp, vertical = 11.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(t, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (sel) OnAccent else Muted)
-            }
-        }
+        PayeshNavBar(page) { page = it }
     }
 }
+
 
 @Composable
 fun LiveScreen(

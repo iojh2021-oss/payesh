@@ -121,6 +121,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
     val note by AvState.note.collectAsState()
     val nets by AvState.netThreats.collectAsState()
 
+    val sec = when (page) { 6 -> 1; 7 -> 2; 8 -> 3; else -> 0 }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 110.dp),
@@ -128,11 +129,12 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
     ) {
         item {
             Text(
-                "آنتی‌ویروس\nمحافظ هوشمند", color = Color.White, fontSize = 34.sp,
+                when (sec) { 1 -> "محافظت"; 2 -> "بازرس شبکه"; 3 -> "تنظیمات"; else -> "پایش\nمحافظ هوشمند" }, color = Color.White, fontSize = 34.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.padding(vertical = 6.dp)
             )
         }
         item { PageSwitch(page, onPage) }
+        if (sec == 0) {
         item {
             ShieldHero(
                 status, score, enabled,
@@ -141,18 +143,44 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
                 onCancel = { AvState.cancelScan() }
             )
         }
+        }
+        if (sec == 0) {
         item { GuardCard(ctx) }
+        }
+        if (sec == 3) {
         item { AppLockCard(ctx) }
+        }
+        if (sec == 3) {
         item { DashboardCard(ctx) }
+        }
+        if (sec == 3) {
         item { VtCard(ctx) }
+        }
+        if (sec == 3) {
         item { BlockCard(ctx) }
+        }
+        if (sec == 3) {
         item { LogCard(ctx) }
+        }
+        if (sec == 3) {
         item { MlCard(ctx) }
+        }
+        if (sec == 1) {
         item { QuarantineEntryCard(ctx) }
+        }
+        if (sec == 2) {
         item { NetScanCard(ctx) }
+        }
+        if (sec == 3) {
         item { DnsCard(ctx) }
+        }
+        if (sec == 3) {
         item { UpdateCard(ctx) }
+        }
+        if (sec == 3) {
         item { PqCard(ctx) }
+        }
+        if (sec == 0) {
         item {
             val last = counts.lastScan
             val ago = if (last == 0L) "—" else {
@@ -166,14 +194,18 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
                 AvStat("آخرین اسکن", ago, Orange, Modifier.weight(1f))
             }
         }
+        }
         if (note != null) item { Text(note ?: "", color = Orange, fontSize = 12.sp) }
 
+        if (sec == 1) {
         item {
             Text(
                 "تهدیدها و موارد مشکوک (${findings.size})", color = Color.White, fontSize = 18.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)
             )
         }
+        }
+        if (sec == 1) {
         if (counts.lastScan == 0L && status.state != 1) item {
             Text("هنوز اسکنی انجام نشده. «اسکن هوشمند» را بزن.", color = Muted, fontSize = 13.sp)
         } else if (findings.isEmpty() && status.state != 1) item {
@@ -186,8 +218,12 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
                 Text("تهدیدی پیدا نشد.", color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
+        }
+        if (sec == 1) {
         items(findings, key = { it.id }) { f -> FindingCard(f, ctx) }
 
+        }
+        if (sec == 2) {
         if (nets.isNotEmpty()) {
             item {
                 Text(
@@ -198,6 +234,8 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
             items(nets, key = { it.time.toString() + it.domain + it.uid }) { n -> NetRow(n) }
         }
 
+        }
+        if (sec == 1) {
         if (quar.isNotEmpty()) {
             item {
                 Text(
@@ -208,16 +246,26 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
             items(quar, key = { it.id }) { q -> QuarRow(q, ctx) }
         }
 
+        }
+        if (sec == 1) {
         item {
             Text(
                 "وضعیت امنیتی دستگاه", color = Color.White, fontSize = 18.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)
             )
         }
+        }
+        if (sec == 1) {
         items(posture, key = { it.title }) { p -> PostureRow(p) }
 
+        }
+        if (sec == 3) {
         item { DbCard(ctx) }
+        }
+        if (sec == 3) {
         item { SigCard(ctx) }
+        }
+        if (sec == 3) {
         item {
             Text(
                 "روش‌های به‌کاررفته: تحلیل رفتاری و ترکیب دسترسی‌ها (الگوی تروجان بانکی، استاکرویر، Dropper)، بررسی منبع نصب و گواهی امضا، " +
@@ -226,6 +274,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
                     "یک لایهٔ تکمیلی است. نتیجهٔ «مشکوک» لزوماً بدافزار بودن را ثابت نمی‌کند.",
                 color = Muted, fontSize = 11.sp
             )
+        }
         }
     }
 }

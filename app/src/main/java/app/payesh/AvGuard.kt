@@ -229,7 +229,14 @@ object AvGuard {
     }
 
     /** Ask the user before scanning a freshly downloaded APK (like AVG's download shield). */
+    private val asked = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     fun askScan(ctx: Context, f: File, who: String?) {
+        val sig = "${f.path}|${f.length()}|${f.lastModified()}"
+        val now = System.currentTimeMillis()
+        val prev = asked.put(sig, now)
+        if (prev != null && now - prev < 10 * 60_000L) return // the same file was already asked about
+        if (asked.size > 200) asked.clear()
         val id = nid(f.path)
         AvNotify.post(
             ctx, id, "فایل APK دانلود شد؛ قبل از نصب اسکن شود؟",
@@ -294,7 +301,12 @@ class GuardActionReceiver : BroadcastReceiver() {
                 val nm = app.getSystemService(NotificationManager::class.java)
                 val f = File(path)
                 when (act) {
-                    AvGuard.ACT_SCAN -> { nm.cancel(nid); AvGuard.scanAndNotify(app, f, null) }
+                    AvGuard.ACT_SCAN -> {
+                        nm.cancel(nid)
+                        AvNotify.post(app, nid, "در حال اسکن…", f.name, false)
+                        // the scan may wait for VirusTotal: it must outlive the broadcast's time limit
+                        thread(name = "guard-scan") { try { AvGuard.scanAndNotify(app, f, null) } catch (e: Exception) { Plog.w("scan failed: $e") } }
+                    }
                     AvGuard.ACT_IGNORE -> nm.cancel(nid)
                     AvGuard.ACT_DELETE -> {
                         val ok = f.delete()
