@@ -1,8 +1,5 @@
 package app.payesh
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,7 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,11 +45,9 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                MaterialTheme(colorScheme = darkColorScheme(primary = Accent, onPrimary = OnAccent, background = Bg, surface = CardBg, onBackground = Fg, onSurface = Fg, surfaceVariant = Paper, onSurfaceVariant = Muted, secondaryContainer = Paper, onSecondaryContainer = Fg, outline = Muted)) {
-                    var splash by rememberSaveable { mutableStateOf(true) }
+                MaterialTheme(colorScheme = lightColorScheme(primary = Accent, onPrimary = OnAccent, background = Bg, surface = CardBg, onBackground = TextColor, onSurface = TextColor)) {
                     val locked by AppLock.locked.collectAsState()
-                    if (splash) SplashScreen { splash = false }
-                    else if (locked) LockScreen(this@MainActivity) else PayeshApp(vm, ::toggle, ::openUsage, ::openVpnSettings)
+                    if (locked) LockScreen(this@MainActivity) else PayeshApp(vm, ::toggle, ::openUsage, ::openVpnSettings)
                 }
             }
         }

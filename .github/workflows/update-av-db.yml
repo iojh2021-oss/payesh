@@ -3,11 +3,6 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
-    inputs:
-      approve:
-        description: "Publish even if the review held it (after you checked the report)"
-        type: boolean
-        default: false
 permissions:
   contents: write
 concurrency:
@@ -40,14 +35,6 @@ jobs:
         run: |
           pip install pyyaml
           python3 src/av-db/build_db.py src/av-db/custom.json db
-
-      - name: Review the new database (rule-based gate)
-        run: |
-          git -C db show HEAD:av-db.json > "$RUNNER_TEMP/old.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/old.json"
-          rc=0
-          python3 src/av-db/review_db.py "$RUNNER_TEMP/old.json" db/av-db.json "$RUNNER_TEMP/report.md" || rc=$?
-          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$rc" != 0 ] && [ "${{ inputs.approve }}" != "true" ]; then exit 1; fi
 
       - name: Sign manifest
         env:

@@ -73,7 +73,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val Danger = Color(0xFFFF5C63)
+private val Danger = Color(0xFFD93036)
 
 private fun scoreColor(s: Int): Color = when {
     s < 0 -> Muted
@@ -87,7 +87,7 @@ fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
     val x by animateDpAsState(if (on) 24.dp else 3.dp, label = "toggle")
     Box(
         Modifier.width(54.dp).height(30.dp).clip(RoundedCornerShape(15.dp))
-            .background(if (on) Accent else Color(0xFF3A2D25)).clickable { onChange(!on) }
+            .background(if (on) Accent else Color(0xFFDCDCDC)).clickable { onChange(!on) }
     ) {
         Box(
             Modifier.offset(x = x, y = 3.dp).size(24.dp).clip(CircleShape)
@@ -100,11 +100,11 @@ fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
 fun AvBtn(text: String, filled: Boolean, color: Color = Accent, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier.clip(RoundedCornerShape(18.dp))
-            .background(if (filled) color else Fg.copy(alpha = .07f))
+            .background(if (filled) color else TextColor.copy(alpha = .07f))
             .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, color = if (filled) OnAccent else Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(text, color = if (filled) OnAccent else TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     }
 }
 
@@ -129,7 +129,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
     ) {
         item {
             Text(
-                when (sec) { 1 -> "محافظت"; 2 -> "بازرس شبکه"; 3 -> "تنظیمات"; else -> "پایش\nمحافظ هوشمند" }, color = Fg, fontSize = 34.sp,
+                when (sec) { 1 -> "محافظت"; 2 -> "بازرس شبکه"; 3 -> "تنظیمات"; else -> "پایش\nمحافظ هوشمند" }, color = TextColor, fontSize = 34.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.padding(vertical = 6.dp)
             )
         }
@@ -200,7 +200,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
         if (sec == 1) {
         item {
             Text(
-                "تهدیدها و موارد مشکوک (${findings.size})", color = Fg, fontSize = 18.sp,
+                "تهدیدها و موارد مشکوک (${findings.size})", color = TextColor, fontSize = 18.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)
             )
         }
@@ -215,7 +215,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
             ) {
                 Icon(Icons.Rounded.Check, null, tint = Accent)
                 Spacer(Modifier.width(10.dp))
-                Text("تهدیدی پیدا نشد.", color = Fg, fontWeight = FontWeight.Bold)
+                Text("تهدیدی پیدا نشد.", color = TextColor, fontWeight = FontWeight.Bold)
             }
         }
         }
@@ -227,7 +227,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
         if (nets.isNotEmpty()) {
             item {
                 Text(
-                    "ترافیک شبکهٔ مخرب (${nets.size})", color = Fg, fontSize = 18.sp,
+                    "ترافیک شبکهٔ مخرب (${nets.size})", color = TextColor, fontSize = 18.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)
                 )
             }
@@ -239,7 +239,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
         if (quar.isNotEmpty()) {
             item {
                 Text(
-                    "قرنطینه (${quar.size})", color = Fg, fontSize = 18.sp,
+                    "قرنطینه (${quar.size})", color = TextColor, fontSize = 18.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)
                 )
             }
@@ -250,7 +250,7 @@ fun AntivirusScreen(page: Int, onPage: (Int) -> Unit) {
         if (sec == 1) {
         item {
             Text(
-                "وضعیت امنیتی دستگاه", color = Fg, fontSize = 18.sp,
+                "وضعیت امنیتی دستگاه", color = TextColor, fontSize = 18.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)
             )
         }
@@ -320,7 +320,7 @@ fun ShieldHero(
                 val sw = 18.dp.toPx()
                 val inset = sw / 2 + 10.dp.toPx()
                 val sz = Size(size.width - inset * 2, size.height - inset * 2)
-                drawArc(Fg.copy(alpha = .07f), 0f, 360f, false, Offset(inset, inset), sz, style = Stroke(sw))
+                drawArc(TextColor.copy(alpha = .07f), 0f, 360f, false, Offset(inset, inset), sz, style = Stroke(sw))
                 drawArc(
                     ring.copy(alpha = if (scanning) pulse else 1f), -90f, 360f * prog, false,
                     Offset(inset, inset), sz, style = Stroke(sw, cap = StrokeCap.Round)
@@ -337,7 +337,7 @@ fun ShieldHero(
                 if (scanning) {
                     Text(
                         if (status.total > 0) "${(prog * 100).toInt()}٪" else "…",
-                        color = Fg, fontSize = 38.sp, fontWeight = FontWeight.Bold
+                        color = TextColor, fontSize = 38.sp, fontWeight = FontWeight.Bold
                     )
                     Text("در حال اسکن", color = Accent, fontSize = 12.sp)
                 } else {
@@ -357,7 +357,7 @@ fun ShieldHero(
             }
         }
         if (scanning) {
-            Text(status.phase, color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(status.phase, color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
             Text(
                 ltr(status.note), color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -366,11 +366,11 @@ fun ShieldHero(
         }
         Spacer(Modifier.height(14.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Fg.copy(alpha = .05f)).padding(14.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(TextColor.copy(alpha = .05f)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("محافظت لحظه‌ای", color = Fg, fontWeight = FontWeight.Bold)
+                Text("محافظت لحظه‌ای", color = TextColor, fontWeight = FontWeight.Bold)
                 Text(
                     if (enabled) "فعال: نصب برنامه‌ها، APK دانلودی و دسترسی‌های خطرناک پایش می‌شود"
                     else "خاموش است",
@@ -419,7 +419,7 @@ fun FindingCard(f: Finding, ctx: Context) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(f.title, color = Fg, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(f.title, color = TextColor, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     ltr(f.sub), color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -433,7 +433,7 @@ fun FindingCard(f: Finding, ctx: Context) {
         }
         AnimatedVisibility(open) {
             Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                f.reasons.forEach { Text("• $it", color = Fg, fontSize = 12.sp) }
+                f.reasons.forEach { Text("• $it", color = TextColor, fontSize = 12.sp) }
                 Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (f.kind == 0 && f.pkg != null) {
@@ -460,7 +460,7 @@ fun FindingCard(f: Finding, ctx: Context) {
 @Composable
 fun QuarRow(q: QItem, ctx: Context) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg).padding(14.dp)) {
-        Text(q.name, color = Fg, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(q.name, color = TextColor, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(ltr(q.orig), color = Muted, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -483,7 +483,7 @@ fun PostureRow(p: Posture) {
         ) { Icon(if (p.ok) Icons.Rounded.Check else Icons.Rounded.Warning, null, tint = col, modifier = Modifier.size(18.dp)) }
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(p.title, color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(p.title, color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Text(p.detail, color = Muted, fontSize = 11.sp)
         }
     }
@@ -501,7 +501,7 @@ fun SigCard(ctx: Context) {
         }
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("پایگاه امضای محلی: $count مورد", color = Fg, fontWeight = FontWeight.Bold)
+        Text("پایگاه امضای محلی: $count مورد", color = TextColor, fontWeight = FontWeight.Bold)
         Text(
             "یک فایل متنی با هش SHA-256 بدافزارها اضافه کن (هر خط یک هش، اختیاری با نام بعد از آن). " +
                 "برای آزمایش، فایل استاندارد EICAR را از eicar.org دانلود کن؛ باید به‌عنوان تهدید پیدا شود.",
@@ -527,7 +527,7 @@ fun NetRow(n: NetThreat) {
         ) { Icon(Icons.Rounded.Warning, null, tint = Danger, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(n.label, color = Fg, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(n.label, color = TextColor, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(ltr(n.domain), color = Muted, fontSize = 11.sp, fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Badge(n.family, Danger)
@@ -551,7 +551,7 @@ fun DbCard(ctx: Context) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("پایگاه تهدیدها (بروزرسانی از گیت‌هاب)", color = Fg, fontWeight = FontWeight.Bold)
+                Text("پایگاه تهدیدها (بروزرسانی از گیت‌هاب)", color = TextColor, fontWeight = FontWeight.Bold)
                 Text(
                     "نسخهٔ ${info.version}" + (if (info.updated.isNotEmpty()) " • ${info.updated}" else "") + " • آخرین بررسی: $ago",
                     color = Muted, fontSize = 11.sp
@@ -598,7 +598,7 @@ private fun CheckRow(ok: Boolean, text: String, onFix: (() -> Unit)?) {
     ) {
         Icon(if (ok) Icons.Rounded.Check else Icons.Rounded.Warning, null, tint = if (ok) Accent else Orange, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(text, color = if (ok) Fg else Orange, fontSize = 12.sp)
+        Text(text, color = if (ok) TextColor else Orange, fontSize = 12.sp)
     }
 }
 
@@ -621,7 +621,7 @@ fun NetScanCard(ctx: Context) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("بازرس شبکه (تحلیل عمیق IP و پورت)", color = Fg, fontWeight = FontWeight.Bold)
+                Text("بازرس شبکه (تحلیل عمیق IP و پورت)", color = TextColor, fontWeight = FontWeight.Bold)
                 Text(
                     "نوع پروتکل هر IP:پورت و نوع رمزنگاری‌اش را تشخیص می‌دهد (مثلاً 1.1.1.1:53 = DNS بدون رمزنگاری؛ TLS 1.3 با AES-256؛ QUIC؛ SSH...) و ارتباط‌های مشکوک برنامه‌ها، به‌ویژه در پس‌زمینه، را گزارش می‌کند.",
                     color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, end = 8.dp)
@@ -692,12 +692,12 @@ private fun ScanRow(f: ScanFinding) {
     val col = when (f.level) { 3 -> Danger; 2 -> Orange; 1 -> Violet; else -> Accent }
     Column(
         Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(16.dp))
-            .background(Fg.copy(alpha = .05f)).padding(12.dp)
+            .background(TextColor.copy(alpha = .05f)).padding(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(col))
             Spacer(Modifier.width(8.dp))
-            Text(f.app + if (f.bg) "  (پس‌زمینه)" else "", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(f.app + if (f.bg) "  (پس‌زمینه)" else "", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
             Text(fmt(f.up + f.down), color = Muted, fontSize = 11.sp)
         }
         Text(
@@ -706,7 +706,7 @@ private fun ScanRow(f: ScanFinding) {
         )
         Text(
             f.service + " • " + f.crypto,
-            color = when (f.enc) { 1 -> Accent; 2 -> Orange; else -> Fg }, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp)
+            color = when (f.enc) { 1 -> Accent; 2 -> Orange; else -> TextColor }, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp)
         )
         for (n in f.notes) Text("• $n", color = col, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
     }
@@ -734,7 +734,7 @@ fun DnsCard(ctx: Context) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("DNS رمزنگاری‌شده (DoT)", color = Fg, fontWeight = FontWeight.Bold)
+                Text("DNS رمزنگاری‌شده (DoT)", color = TextColor, fontWeight = FontWeight.Bold)
                 Text(
                     "وقتی روشن است، پرسش‌های DNS همهٔ برنامه‌ها داخل VPN پایش گرفته و رمزنگاری‌شده به سرویسی که انتخاب می‌کنی می‌رود. شبکه یا اپراتور نمی‌تواند آن‌ها را ببیند یا جواب را دست‌کاری کند. سرویس انتخابی نام سایت‌ها را می‌بیند.",
                     color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, end = 8.dp)
@@ -775,11 +775,11 @@ fun DnsCard(ctx: Context) {
         }
         Spacer(Modifier.height(8.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Fg.copy(alpha = .05f)).padding(12.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(TextColor.copy(alpha = .05f)).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("اگر DNS امن کار نکرد، به DNS ساده برگرد", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("اگر DNS امن کار نکرد، به DNS ساده برگرد", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text(
                     if (fb) "اینترنت قطع نمی‌شود، ولی در آن لحظه‌ها DNS رمزنگاری نمی‌شود."
                     else "اگر هیچ مسیر امنی کار نکند، سایت‌ها باز نمی‌شوند.",
@@ -821,7 +821,7 @@ fun UpdateCard(ctx: Context) {
     val newer = latest?.takeIf { it.versionCode > mine }
 
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("به‌روزرسانی برنامه از ریپو", color = Fg, fontWeight = FontWeight.Bold)
+        Text("به‌روزرسانی برنامه از ریپو", color = TextColor, fontWeight = FontWeight.Bold)
         Text(
             "نسخهٔ نصب‌شده: ${AppUpdater.installedName(ctx)} (کد $mine). نسخهٔ جدید از GitHub Releases همین ریپو دانلود می‌شود؛ قبل از نصب هش SHA-256، امضای ML-DSA (در صورت فعال‌بودن) و امضای APK بررسی می‌شود.",
             color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
@@ -858,17 +858,17 @@ fun UpdateCard(ctx: Context) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Fg.copy(alpha = .05f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(TextColor.copy(alpha = .05f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("بررسی خودکار (هر ۶ ساعت)", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("بررسی خودکار (هر ۶ ساعت)", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text("فقط با وای‌فای/اینترنت نامحدود دانلود می‌کند و برای نصب اعلان می‌دهد.", color = Muted, fontSize = 11.sp)
             }
             Toggle(auto) { auto = it; AppUpdater.autoCheck = it; AppUpdater.save(ctx) }
         }
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Fg.copy(alpha = .05f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(TextColor.copy(alpha = .05f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("نصب خودکار", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("نصب خودکار", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text("وقتی برنامه باز نیست، نسخهٔ جدید را خودش نصب می‌کند (اگر اندروید بدون تأیید اجازه بدهد). هر بیلد تازه‌ای که منتشر شود نصب می‌شود.", color = Muted, fontSize = 11.sp)
             }
             Toggle(autoInst) { autoInst = it; AppUpdater.autoInstall = it; AppUpdater.save(ctx) }
@@ -884,7 +884,7 @@ fun PqCard(ctx: Context) {
     var busy by remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("رمزنگاری پسا‌کوانتومی (TLS)", color = Fg, fontWeight = FontWeight.Bold)
+        Text("رمزنگاری پسا‌کوانتومی (TLS)", color = TextColor, fontWeight = FontWeight.Bold)
         Text(
             "اتصال‌های خود برنامه (به‌روزرسانی دیتابیس، VirusTotal، داشبورد، DNS امن) با کتابخانهٔ TLS همراه برنامه انجام می‌شود که تبادل کلید ترکیبی X25519MLKEM768 را پیشنهاد می‌دهد. اگر سرور هم پشتیبانی کند، کلید جلسه در برابر ضبط‌کردن ترافیک و رمزگشایی کوانتومی در آینده محافظت می‌شود. هویت سرور (گواهی) هنوز کلاسیک است.",
             color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
@@ -925,11 +925,11 @@ fun GuardCard(ctx: Context) {
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(2000); tick++ } }
     val files = remember(tick) { Dedup.hasAccess(ctx) }
-    val usage = remember(tick) { UsageAccess.granted(ctx) }
+    val usage = remember(tick) { Fg.granted(ctx) }
     val notif = remember(tick) { try { ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled() } catch (_: Exception) { true } }
 
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("محافظت لحظه‌ای: وضعیت و پیش‌نیازها", color = Fg, fontWeight = FontWeight.Bold)
+        Text("محافظت لحظه‌ای: وضعیت و پیش‌نیازها", color = TextColor, fontWeight = FontWeight.Bold)
         Text(
             if (enabled) "فعال: هر نصبِ غیر Google Play اعلان می‌دهد، APK دانلودی فوراً شناسایی می‌شود، و هنگام باز شدن نصب‌کننده یادآوری می‌کند."
             else "خاموش است؛ کلید «محافظت لحظه‌ای» بالا را روشن کن.",
@@ -962,11 +962,11 @@ fun GuardCard(ctx: Context) {
         }
         Spacer(Modifier.height(8.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Fg.copy(alpha = .05f)).padding(12.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(TextColor.copy(alpha = .05f)).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("پرسیدن قبل از اسکن APK دانلودی", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("پرسیدن قبل از اسکن APK دانلودی", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text(
                     if (ask) "بعد از دانلود اعلانی با «اسکن الان» می‌آید و فقط با اجازهٔ تو اسکن می‌شود."
                     else "هر APK دانلودی بدون پرسش اسکن و نتیجه اعلام می‌شود.",

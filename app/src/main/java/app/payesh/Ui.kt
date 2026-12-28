@@ -55,17 +55,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Black-and-tan palette: coat black, mahogany tan, dusk and amber
-val Fg = Color(0xFFF4EAE1)
-val Bg = Color(0xFF120E0C)
-val CardBg = Color(0xFF1F1815)
-val Accent = Color(0xFFD08A45)
-val OnAccent = Color(0xFF1A100A)
-val Paper = Color(0xFF29201B)
-val Ink = Color(0xFFF4EAE1)
-val Orange = Color(0xFFFF8A5C)
-val Violet = Color(0xFFC3AEDB)
-val Muted = Color(0xFFAD9C90)
+// Palette taken from the reference design: near-black surfaces + neon lime accent + white "ticket" paper
+val TextColor = Color(0xFF1A1A1A)
+val Bg = Color(0xFFFFFFFF)
+val CardBg = Color(0xFFF4F4F4)
+val Accent = Color(0xFF1A1A1A)
+val OnAccent = Color(0xFFFFFFFF)
+val Paper = Color(0xFFF4F4F4)
+val Ink = Color(0xFF14160F)
+val Orange = Color(0xFFB45F00)
+val Violet = Color(0xFF6B4FD8)
+val Muted = Color(0xFF6B6B6B)
 
 enum class Filter(val label: String) {
     ALL("همه"), ACTIVE("فعال"), DL("دانلود"), USER("غیرسیستمی"), SYS("سیستمی"), IDLE("بدون ترافیک")
@@ -109,13 +109,13 @@ fun PayeshApp(vm: MainVM, onToggle: () -> Unit, onUsage: () -> Unit, onVpnSettin
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp)
                 .clip(RoundedCornerShape(28.dp)).background(CardBg)
-                .border(1.dp, Fg.copy(alpha = .08f), RoundedCornerShape(28.dp))
+                .border(1.dp, TextColor.copy(alpha = .08f), RoundedCornerShape(28.dp))
                 .padding(start = 20.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    ltr("↓ ${fmt(down)}   ↑ ${fmt(up)}"), color = Fg,
+                    ltr("↓ ${fmt(down)}   ↑ ${fmt(up)}"), color = TextColor,
                     fontSize = 17.sp, fontWeight = FontWeight.Bold
                 )
                 Text(
@@ -176,7 +176,7 @@ fun LiveScreen(
         item { TopBar(running) }
         item {
             Text(
-                "رصد ترافیک\nبرنامه‌ها", color = Fg, fontSize = 34.sp,
+                "رصد ترافیک\nبرنامه‌ها", color = TextColor, fontSize = 34.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 40.sp,
                 modifier = Modifier.padding(vertical = 6.dp)
             )
@@ -193,7 +193,7 @@ fun LiveScreen(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     "برای تشخیص پیش‌زمینه / پس‌زمینه، اینجا بزن و Usage access را فعال کن.",
-                    color = Fg, fontSize = 12.sp
+                    color = TextColor, fontSize = 12.sp
                 )
             }
         }
@@ -227,7 +227,7 @@ fun LiveScreen(
                 Icon(Icons.Rounded.Shield, null, tint = Accent)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("رصد کامل و بدون فرار", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("رصد کامل و بدون فرار", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Text(
                         "اینجا بزن و فقط «VPN همیشه روشن» را برای «پایش» فعال کن. گزینهٔ «مسدود کردن اتصال‌های بدون VPN» را فقط وقتی سرویس پایدار بود روشن کن؛ اگر سرویس بایستد، اینترنت کامل قطع می‌شود.",
                         color = Muted, fontSize = 11.sp
@@ -242,7 +242,7 @@ fun LiveScreen(
                     val sel = filter == f
                     Text(
                         f.label, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                        color = if (sel) OnAccent else Fg,
+                        color = if (sel) OnAccent else TextColor,
                         modifier = Modifier.clip(RoundedCornerShape(16.dp))
                             .background(if (sel) Accent else CardBg)
                             .clickable { filter = if (sel) Filter.ALL else f }
@@ -254,7 +254,7 @@ fun LiveScreen(
         item {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "برنامه‌ها (${shown.size})", color = Fg, fontSize = 20.sp,
+                    "برنامه‌ها (${shown.size})", color = TextColor, fontSize = 20.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
                 )
                 Row(
@@ -264,7 +264,7 @@ fun LiveScreen(
                 ) {
                     Icon(Icons.Rounded.Search, null, tint = Accent, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("جستجو", color = Fg, fontSize = 13.sp)
+                    Text("جستجو", color = TextColor, fontSize = 13.sp)
                 }
             }
         }
@@ -295,7 +295,7 @@ fun TopBar(running: Boolean) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("به", color = Muted, fontSize = 11.sp)
-            Text("پایش خوش آمدی", color = Fg, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("پایش خوش آمدی", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
         Row(
             Modifier.clip(RoundedCornerShape(14.dp)).background(CardBg).padding(horizontal = 12.dp, vertical = 9.dp),
@@ -303,7 +303,7 @@ fun TopBar(running: Boolean) {
         ) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(if (running) Accent else Muted))
             Spacer(Modifier.width(6.dp))
-            Text(if (running) "فعال" else "خاموش", color = Fg, fontSize = 12.sp)
+            Text(if (running) "فعال" else "خاموش", color = TextColor, fontSize = 12.sp)
         }
     }
 }
@@ -312,7 +312,7 @@ fun TopBar(running: Boolean) {
 fun SummaryCard(down: Long, up: Long, active: Int) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
         SumRow(Icons.Rounded.ArrowDownward, "کل دریافت", fmt(down))
-        Box(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(1.dp).background(Fg.copy(alpha = .08f)))
+        Box(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(1.dp).background(TextColor.copy(alpha = .08f)))
         SumRow(Icons.Rounded.ArrowUpward, "کل ارسال", fmt(up))
         Spacer(Modifier.height(12.dp))
         Text(
@@ -331,7 +331,7 @@ fun SumRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String,
         Spacer(Modifier.width(12.dp))
         Column {
             Text(label, color = Muted, fontSize = 12.sp)
-            Text(value, color = Fg, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            Text(value, color = TextColor, fontWeight = FontWeight.Bold, fontSize = 20.sp)
         }
     }
 }
@@ -350,7 +350,7 @@ fun AppRow(a: AppUi, running: Boolean) {
     var open by remember { mutableStateOf(false) }
     val hot = a.downloading // downloading apps get the lime card, like the selected class in the reference
     val cardBg = if (hot) Accent else CardBg
-    val fg = if (hot) OnAccent else Fg
+    val fg = if (hot) OnAccent else TextColor
     val sub = if (hot) OnAccent.copy(alpha = .7f) else Muted
 
     Column {
@@ -363,9 +363,9 @@ fun AppRow(a: AppUi, running: Boolean) {
                 Image(a.icon, null, Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)))
             } else {
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A2D25)),
+                    Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFDCDCDC)),
                     contentAlignment = Alignment.Center
-                ) { Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold) }
+                ) { Text(a.label.take(1), color = TextColor, fontWeight = FontWeight.Bold) }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -422,7 +422,7 @@ fun Ticket(a: AppUi) {
         Text(ltr(a.pkg), color = Muted, fontSize = 11.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
         Canvas(Modifier.fillMaxWidth().padding(vertical = 12.dp).height(2.dp)) {
             drawLine(
-                Color(0xFF8A7568), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 3f,
+                Color(0xFF5F5F5F), Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 3f,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 12f))
             )
         }
@@ -447,7 +447,7 @@ fun Ticket(a: AppUi) {
 fun ConnRow(c: ConnUi) {
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(if (c.active) Color(0xFF6BE34A) else Muted))
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (c.active) Color(0xFF3A9E00) else Muted))
             Spacer(Modifier.width(8.dp))
             Text(
                 ltr(c.dest), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -460,7 +460,7 @@ fun ConnRow(c: ConnUi) {
             "پورت ${portName(c.port)}" + if (c.dest != c.ip) "  •  ${ltr(c.ip)}" else "",
             color = Muted, fontSize = 11.sp
         )
-        if (c.url != null) Text(ltr("URL: ${c.url}"), color = Color(0xFFE8A862), fontSize = 11.sp, maxLines = 2)
+        if (c.url != null) Text(ltr("URL: ${c.url}"), color = Color(0xFFB45F00), fontSize = 11.sp, maxLines = 2)
         Text(
             "دریافت ${fmt(c.down)}   ارسال ${fmt(c.up)}" + if (c.rate > 1024) "   ⚡ ${fmt(c.rate)}/s" else "",
             color = Muted, fontSize = 11.sp

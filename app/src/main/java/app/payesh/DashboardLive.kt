@@ -234,7 +234,7 @@ object DashboardLive {
     }
 
     private fun sysJson(ctx: Context): JSONObject {
-        val granted = UsageAccess.granted(ctx)
+        val granted = Fg.granted(ctx)
         val o = JSONObject().put("granted", granted).put("hours", 24)
         if (!granted) return o
         val arr = JSONArray()

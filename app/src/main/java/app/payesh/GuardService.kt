@@ -176,7 +176,7 @@ class GuardService : Service() {
             behaviorCheck()
             integrityCheck()
             watcher?.start(Dedup.roots(this)) // also picks up newly created folders
-            Plog.w("guard alive: watching=${watcher?.count() ?: 0} allFiles=${Dedup.hasAccess(this)} usage=${UsageAccess.granted(this)} events=${AvGuardState.events.value} budget=${AvGuardState.budget.value} media=${AvGuardState.mediaEvents.value}")
+            Plog.w("guard alive: watching=${watcher?.count() ?: 0} allFiles=${Dedup.hasAccess(this)} usage=${Fg.granted(this)} events=${AvGuardState.events.value} budget=${AvGuardState.budget.value} media=${AvGuardState.mediaEvents.value}")
         }
         if (tick == 10 || tick % 7200 == 0) { AvDbStore.updateIfDue(this); try { AvMl.updateIfDue(this) } catch (_: Exception) {} }
         if (tick == 40 || tick % 1200 == 100) periodicScan()
@@ -429,7 +429,7 @@ class GuardService : Service() {
 
     /** Detects the system package-installer screen coming to the front (needs Usage access). */
     private fun checkInstaller() {
-        if (!UsageAccess.granted(this)) return
+        if (!Fg.granted(this)) return
         val usm = getSystemService(UsageStatsManager::class.java) ?: return
         val now = System.currentTimeMillis()
         val ev = usm.queryEvents(now - 4_000, now)

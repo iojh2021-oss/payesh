@@ -98,7 +98,7 @@ object History {
             val now = System.currentTimeMillis()
             val ts = hourStart(now)
             val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(now))
-            val fg = UsageAccess.foreground(ctx)
+            val fg = Fg.foreground(ctx)
             val pm = ctx.packageManager
             val d = db(ctx)
             d.beginTransaction()

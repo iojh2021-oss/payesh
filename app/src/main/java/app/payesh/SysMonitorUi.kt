@@ -56,7 +56,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private val SmRed = Color(0xFFFF5C63)
+private val SmRed = Color(0xFFD93036)
 private val SmCyan = Color(0xFF0A72B8)
 private const val HIST = 60
 
@@ -95,14 +95,14 @@ private fun SmCard(modifier: Modifier = Modifier, content: @Composable ColumnSco
 }
 
 @Composable
-private fun SmTitle(text: String, sub: String? = null, color: Color = Fg) {
+private fun SmTitle(text: String, sub: String? = null, color: Color = TextColor) {
     Text(text, color = color, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     if (sub != null) Text(sub, color = Muted, fontSize = 11.sp)
     Spacer(Modifier.height(10.dp))
 }
 
 @Composable
-private fun SmRow(k: String, v: String, vColor: Color = Fg) {
+private fun SmRow(k: String, v: String, vColor: Color = TextColor) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
         Text(k, color = Muted, fontSize = 12.sp, modifier = Modifier.width(112.dp))
         Text(ltr(v), color = vColor, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
@@ -111,7 +111,7 @@ private fun SmRow(k: String, v: String, vColor: Color = Fg) {
 
 @Composable
 private fun SmBar(frac: Float, color: Color, modifier: Modifier = Modifier, h: Int = 8) {
-    Box(modifier.fillMaxWidth().height(h.dp).clip(RoundedCornerShape(h.dp)).background(Fg.copy(alpha = .07f))) {
+    Box(modifier.fillMaxWidth().height(h.dp).clip(RoundedCornerShape(h.dp)).background(TextColor.copy(alpha = .07f))) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0f, 1f)).clip(RoundedCornerShape(h.dp)).background(color))
     }
 }
@@ -126,14 +126,14 @@ private fun SmGauge(pct: Float, big: String, title: String, color: Color, modifi
             val d = size.minDimension - stroke
             val tl = Offset((size.width - d) / 2f, (size.height - d) / 2f)
             val sz = Size(d, d)
-            drawArc(Fg.copy(alpha = .07f), 135f, 270f, false, tl, sz, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(TextColor.copy(alpha = .07f), 135f, 270f, false, tl, sz, style = Stroke(stroke, cap = StrokeCap.Round))
             if (anim > 0.004f) {
                 drawArc(color.copy(alpha = .20f), 135f, 270f * anim, false, tl, sz, style = Stroke(stroke * 1.8f, cap = StrokeCap.Round))
                 drawArc(color, 135f, 270f * anim, false, tl, sz, style = Stroke(stroke, cap = StrokeCap.Round))
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(big, color = Fg, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+            Text(big, color = TextColor, fontWeight = FontWeight.Bold, fontSize = 26.sp)
             Text(title, color = Muted, fontSize = 11.sp)
         }
     }
@@ -145,7 +145,7 @@ private fun SmSpark(values: List<Float>, color: Color, modifier: Modifier = Modi
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        for (g in listOf(0.25f, 0.5f, 0.75f)) drawLine(Fg.copy(alpha = .05f), Offset(0f, h * g), Offset(w, h * g), 1f)
+        for (g in listOf(0.25f, 0.5f, 0.75f)) drawLine(TextColor.copy(alpha = .05f), Offset(0f, h * g), Offset(w, h * g), 1f)
         val n = values.size
         if (n < 2) return@Canvas
         val step = w / (HIST - 1).toFloat()
@@ -170,16 +170,16 @@ private fun SmChip(text: String, color: Color = Muted) = Badge(text, color)
 private fun SmCoreGrid(cores: List<CoreInfo>, estimated: Boolean) {
     Row(Modifier.fillMaxWidth().height(118.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         cores.forEach { c ->
-            val col = if (!c.online) Color(0xFF3A2D25) else smLoadColor(c.pct)
+            val col = if (!c.online) Color(0xFFCFCFCF) else smLoadColor(c.pct)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
-                    Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Fg.copy(alpha = .06f)),
+                    Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(TextColor.copy(alpha = .06f)),
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     Box(Modifier.fillMaxWidth().fillMaxHeight((if (c.online) c.pct else 0f).coerceIn(0f, 100f) / 100f).background(col))
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(if (c.online) ltr(String.format("%.0f", c.pct)) else "off", color = Fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(if (c.online) ltr(String.format("%.0f", c.pct)) else "off", color = TextColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text(ltr("C${c.idx}"), color = Muted, fontSize = 9.sp)
             }
         }
@@ -237,7 +237,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
     ) {
         item {
             Text(
-                "مانیتور سیستم\nلحظه‌ای", color = Fg, fontSize = 34.sp,
+                "مانیتور سیستم\nلحظه‌ای", color = TextColor, fontSize = 34.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.padding(vertical = 6.dp)
             )
         }
@@ -251,7 +251,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             hw?.rows?.firstOrNull { it.first == "مدل" }?.second ?: android.os.Build.MODEL,
-                            color = Fg, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            color = TextColor, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             ltr("Android ${android.os.Build.VERSION.RELEASE}  •  روشن از ${if (s != null) SysMonitor.uptimeText(s.uptimeS) else "—"}"),
@@ -323,7 +323,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                 val used = s.memUsed.toFloat().coerceAtLeast(1f)
                 val cache = minOf(s.cached + s.buffers, s.memAvail).toFloat().coerceAtLeast(1f)
                 val freeP = s.memFree.toFloat().coerceAtLeast(1f)
-                Row(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(8.dp)).background(Fg.copy(alpha = .07f))) {
+                Row(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(8.dp)).background(TextColor.copy(alpha = .07f))) {
                     Box(Modifier.weight(used).fillMaxHeight().background(smLoadColor(s.memPct)))
                     Box(Modifier.weight(cache).fillMaxHeight().background(Violet.copy(alpha = .7f)))
                     Box(Modifier.weight(freeP).fillMaxHeight().background(Color.Transparent))
@@ -350,7 +350,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                     val used = (v.total - v.free).coerceAtLeast(0)
                     val frac = if (v.total > 0) used.toFloat() / v.total else 0f
                     Row(Modifier.fillMaxWidth()) {
-                        Text(v.label, color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        Text(v.label, color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         Text(ltr("${fmt(used)} / ${fmt(v.total)}"), color = Muted, fontSize = 12.sp)
                     }
                     Spacer(Modifier.height(6.dp))
@@ -358,25 +358,25 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                     Text("آزاد: ${fmt(v.free)}  (${smPct(100f - frac * 100f)})", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
                 }
                 if (appStore.isNotEmpty()) {
-                    Text("پرحجم‌ترین برنامه‌ها", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text("پرحجم‌ترین برنامه‌ها", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(8.dp))
                     val top = appStore.first().total.toFloat().coerceAtLeast(1f)
                     appStore.forEach { a ->
                         val icon = remember(a.pkg) { History.icon(ctx, a.pkg) }
                         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (icon != null) Image(icon, null, Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)))
-                            else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF3A2D25)), contentAlignment = Alignment.Center) {
-                                Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold)
+                            else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFDCDCDC)), contentAlignment = Alignment.Center) {
+                                Text(a.label.take(1), color = TextColor, fontWeight = FontWeight.Bold)
                             }
                             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                                Text(a.label, color = Fg, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(a.label, color = TextColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 SmBar(a.total / top, SmCyan, Modifier.padding(top = 4.dp), h = 5)
                                 Text(ltr("برنامه ${fmt(a.app)} • داده ${fmt(a.data)} • کش ${fmt(a.cache)}"), color = Muted, fontSize = 9.sp)
                             }
-                            Text(fmt(a.total), color = Fg, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(fmt(a.total), color = TextColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
                     }
-                } else if (!UsageAccess.granted(ctx)) {
+                } else if (!Fg.granted(ctx)) {
                     Text("برای دیدن حجم هر برنامه، دسترسی Usage access را برای پایش فعال کن.", color = Muted, fontSize = 11.sp)
                 }
             }
@@ -404,18 +404,18 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                     procs.procs.take(8).forEach { p ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(p.name, color = Fg, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = FontFamily.Monospace)
+                                Text(p.name, color = TextColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = FontFamily.Monospace)
                                 Text(ltr("PID ${p.pid} • ${p.threads} threads • ${p.state}"), color = Muted, fontSize = 10.sp)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(fmt(p.rssKb * 1024), color = Fg, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(fmt(p.rssKb * 1024), color = TextColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 Text(ltr(String.format("%.1fs CPU", p.ticks / 100.0)), color = Muted, fontSize = 10.sp)
                             }
                         }
                     }
                 }
                 if (procs.threads.isNotEmpty()) {
-                    Text("پرمصرف‌ترین رشته‌های پایش", color = Fg, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+                    Text("پرمصرف‌ترین رشته‌های پایش", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
                     val maxT = procs.threads.first().ticks.toFloat().coerceAtLeast(1f)
                     procs.threads.take(6).forEach { t ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -441,11 +441,11 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                     val icon = remember(a.pkg) { History.icon(ctx, a.pkg) }
                     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (icon != null) Image(icon, null, Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)))
-                        else Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF3A2D25)), contentAlignment = Alignment.Center) {
-                            Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold)
+                        else Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFFDCDCDC)), contentAlignment = Alignment.Center) {
+                            Text(a.label.take(1), color = TextColor, fontWeight = FontWeight.Bold)
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                            Text(a.label, color = Fg, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(a.label, color = TextColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(smAgo(a.lastUsed), color = Muted, fontSize = 10.sp)
                         }
                         if (a.foreground) SmChip("پیش‌زمینه", Accent) else SmChip("پس‌زمینه")
@@ -462,7 +462,7 @@ fun SysMonitorScreen(page: Int, onPage: (Int) -> Unit) {
                 hw?.rows?.forEach { (k, v) -> SmRow(k, v) }
                 val feats = hw?.features ?: emptyList()
                 if (feats.isNotEmpty()) {
-                    Text("قابلیت‌های پردازنده", color = Fg, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+                    Text("قابلیت‌های پردازنده", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
                     feats.take(30).chunked(5).forEach { line ->
                         Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { line.forEach { SmChip(it) } }
                     }

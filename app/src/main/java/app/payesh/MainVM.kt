@@ -34,7 +34,7 @@ data class AppUi(
 
 private class Meta(val pkgs: List<String>, val label: String, val system: Boolean, val icon: ImageBitmap?)
 
-object UsageAccess {
+object Fg {
     fun granted(c: Context): Boolean {
         val ao = c.getSystemService(AppOpsManager::class.java)
         return ao.unsafeCheckOpNoThrow(
@@ -85,13 +85,13 @@ class MainVM(app: Application) : AndroidViewModel(app) {
                 if (++round % 40 == 0) loadInstalled()
                 if (round % 10 == 0) {
                     outside = try {
-                        if (Tracker.running.value && UsageAccess.granted(ctx)) SysStats.outside(ctx) else emptyMap()
+                        if (Tracker.running.value && Fg.granted(ctx)) SysStats.outside(ctx) else emptyMap()
                     } catch (_: Exception) {
                         emptyMap()
                     }
                 }
-                usageGranted.value = UsageAccess.granted(ctx)
-                apps.value = build(UsageAccess.foreground(ctx), now)
+                usageGranted.value = Fg.granted(ctx)
+                apps.value = build(Fg.foreground(ctx), now)
                 LiveBridge.apps = apps.value
                 LiveBridge.at = now
             }

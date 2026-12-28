@@ -241,7 +241,7 @@ object AppUpdater {
             val info = check(app) ?: return
             if (info.versionCode <= installedCode(app)) return
             val f = download(app, info) ?: return
-            val fg = try { UsageAccess.foreground(app) } catch (_: Exception) { null }
+            val fg = try { Fg.foreground(app) } catch (_: Exception) { null }
             val inUse = fg != null && app.packageName in fg
             if (autoInstall && canInstall(app) && !inUse) install(app, f, false)
             else notifyReady(app, "نسخهٔ ${info.versionName} آماده است. در برنامه (کارت به‌روزرسانی) دکمهٔ نصب را بزن.")

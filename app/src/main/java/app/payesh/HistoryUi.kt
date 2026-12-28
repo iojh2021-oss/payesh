@@ -51,7 +51,7 @@ fun Pill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
             .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) OnAccent else Fg)
+        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) OnAccent else TextColor)
     }
 }
 
@@ -94,7 +94,7 @@ fun HistoryScreen(page: Int, onPage: (Int) -> Unit) {
     ) {
         item {
             Text(
-                "تاریخچهٔ مصرف\nاینترنت", color = Fg, fontSize = 34.sp,
+                "تاریخچهٔ مصرف\nاینترنت", color = TextColor, fontSize = 34.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.padding(vertical = 6.dp)
             )
         }
@@ -107,7 +107,7 @@ fun HistoryScreen(page: Int, onPage: (Int) -> Unit) {
         }
         item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg).padding(14.dp)) {
-                Text("نگهداری اطلاعات", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("نگهداری اطلاعات", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Spacer(Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf(1, 3, 7, 14, 30)) { n ->
@@ -131,7 +131,7 @@ fun HistoryScreen(page: Int, onPage: (Int) -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(History.jalali(d.day), color = Fg, fontWeight = FontWeight.Bold)
+                        Text(History.jalali(d.day), color = TextColor, fontWeight = FontWeight.Bold)
                         Text(ltr(d.day) + "  •  ${d.apps} برنامه", color = Muted, fontSize = 12.sp)
                     }
                     Column(horizontalAlignment = Alignment.End) {
@@ -149,7 +149,7 @@ fun HistoryScreen(page: Int, onPage: (Int) -> Unit) {
                 ) {
                     Text("‹ بازگشت", color = Accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Spacer(Modifier.width(12.dp))
-                    Text(History.jalali(selDay), color = Fg, fontWeight = FontWeight.Bold)
+                    Text(History.jalali(selDay), color = TextColor, fontWeight = FontWeight.Bold)
                 }
             }
             item { HSummary(apps) }
@@ -179,7 +179,7 @@ fun HSummary(apps: List<HApp>) {
         Row {
             Column(Modifier.weight(1f)) {
                 Text("برنامه‌های دارای مصرف اینترنت", color = Muted, fontSize = 11.sp)
-                Text("${apps.size}", color = Fg, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                Text("${apps.size}", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 22.sp)
             }
             Column(Modifier.weight(1f)) {
                 Text("برنامه‌های دانلودکننده", color = Muted, fontSize = 11.sp)
@@ -187,7 +187,7 @@ fun HSummary(apps: List<HApp>) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text("کل دریافت: ${fmt(down)}", color = Fg, fontWeight = FontWeight.Bold)
+        Text("کل دریافت: ${fmt(down)}", color = TextColor, fontWeight = FontWeight.Bold)
         Text(
             "پس‌زمینه ${fmt(bg)}  •  پیش‌زمینه ${fmt(fg)}" + if (un > 0) "  •  نامشخص ${fmt(un)}" else "",
             color = Muted, fontSize = 12.sp
@@ -211,15 +211,15 @@ fun HRow(a: HApp) {
                 .clickable { open = !open }.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val fgc = if (dl) OnAccent else Fg
+            val fgc = if (dl) OnAccent else TextColor
             val sub = if (dl) OnAccent.copy(alpha = .7f) else Muted
             if (icon != null) {
                 Image(icon, null, Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)))
             } else {
                 Box(
-                    Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A2D25)),
+                    Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFDCDCDC)),
                     contentAlignment = Alignment.Center
-                ) { Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold) }
+                ) { Text(a.label.take(1), color = TextColor, fontWeight = FontWeight.Bold) }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

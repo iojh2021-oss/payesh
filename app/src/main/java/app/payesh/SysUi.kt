@@ -72,7 +72,7 @@ fun LogCard() {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg).padding(14.dp)) {
         Text(
             if (open) "گزارش سرویس (برای عیب‌یابی) ▲" else "گزارش سرویس (برای عیب‌یابی) ▼",
-            color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp,
             modifier = Modifier.fillMaxWidth().clickable { open = !open }
         )
         if (open) {
@@ -99,7 +99,7 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
     var onlyBg by remember { mutableStateOf(false) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(15_000); tick++ } }
-    val granted = remember(tick) { UsageAccess.granted(ctx) }
+    val granted = remember(tick) { Fg.granted(ctx) }
     val apps by produceState<List<SApp>>(emptyList(), hours, tick) {
         value = withContext(Dispatchers.IO) { SysStats.load(ctx, hours) }
     }
@@ -127,7 +127,7 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
     ) {
         item {
             Text(
-                "آمار سیستم\nبدون نیاز به VPN", color = Fg, fontSize = 34.sp,
+                "آمار سیستم\nبدون نیاز به VPN", color = TextColor, fontSize = 34.sp,
                 fontWeight = FontWeight.Bold, lineHeight = 40.sp, modifier = Modifier.padding(vertical = 6.dp)
             )
         }
@@ -149,7 +149,7 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
             ) {
                 Text(
                     "برای نمایش این آمار، اینجا بزن و Usage access را برای «پایش» فعال کن.",
-                    color = Fg, fontSize = 12.sp
+                    color = TextColor, fontSize = 12.sp
                 )
             }
         }
@@ -173,7 +173,7 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
                 Row {
                     Column(Modifier.weight(1f)) {
                         Text("برنامه‌های دارای مصرف", color = Muted, fontSize = 11.sp)
-                        Text("${used.size}", color = Fg, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                        Text("${used.size}", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                     }
                     Column(Modifier.weight(1f)) {
                         Text("دانلود پس‌زمینه (بالای ۱ مگ)", color = Muted, fontSize = 11.sp)
@@ -183,7 +183,7 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 Text(
                     "کل دریافت پس‌زمینه ${fmt(used.sumOf { bgRx(it) })}  •  پیش‌زمینه ${fmt(used.sumOf { fgRx(it) })}",
-                    color = Fg, fontSize = 12.sp
+                    color = TextColor, fontSize = 12.sp
                 )
             }
         }
@@ -202,11 +202,11 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
                         "برای مقایسهٔ دقیق، حداقل ۳۰ دقیقه رصد لازم است (الان $sessionMin دقیقه).",
                         color = Muted, fontSize = 12.sp
                     )
-                    outside.isEmpty() -> Text("فعلاً ترافیک قابل توجهی بیرون از رصد دیده نشد.", color = Fg, fontSize = 12.sp)
+                    outside.isEmpty() -> Text("فعلاً ترافیک قابل توجهی بیرون از رصد دیده نشد.", color = TextColor, fontSize = 12.sp)
                     else -> {
                         outside.take(8).forEach { (a, b) ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                                Text(a.label, color = Fg, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(a.label, color = TextColor, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(fmt(b), color = Orange, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                         }
@@ -233,7 +233,7 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
         items(shown, key = { it.uid }) { a ->
             val icon = remember(a.pkg) { History.icon(ctx, a.pkg) }
             val bigBg = bgRx(a) >= BG_MIN
-            val fgc = if (bigBg) OnAccent else Fg
+            val fgc = if (bigBg) OnAccent else TextColor
             val sub = if (bigBg) OnAccent.copy(alpha = .7f) else Muted
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (bigBg) Accent else CardBg).padding(14.dp),
@@ -243,9 +243,9 @@ fun SysStatsScreen(page: Int, onPage: (Int) -> Unit) {
                     Image(icon, null, Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)))
                 } else {
                     Box(
-                        Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A2D25)),
+                        Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFDCDCDC)),
                         contentAlignment = Alignment.Center
-                    ) { Text(a.label.take(1), color = Fg, fontWeight = FontWeight.Bold) }
+                    ) { Text(a.label.take(1), color = TextColor, fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -271,7 +271,7 @@ private fun reportText(ctx: Context): String {
     val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (_: Exception) { "?" }
     val sb = StringBuilder()
     sb.append("Payesh v$ver | Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}) | ${Build.MANUFACTURER} ${Build.MODEL}\n")
-    sb.append("VPN running=${Tracker.running.value} usageAccess=${UsageAccess.granted(ctx)} allFiles=${Dedup.hasAccess(ctx)}\n")
+    sb.append("VPN running=${Tracker.running.value} usageAccess=${Fg.granted(ctx)} allFiles=${Dedup.hasAccess(ctx)}\n")
     sb.append("AV guard=${AvState.enabled.value} db=v${AvDbStore.info.value.version} score=${AvState.score.value}\n")
     sb.append("---\n")
     Plog.tail(120).forEach { sb.append(it).append('\n') }
