@@ -60,7 +60,7 @@ fun LogCard(ctx: Context) {
         Spacer(Modifier.height(8.dp))
         AvBtn("ذخیره در Download", false, Accent, Modifier.fillMaxWidth()) {
             msg = "در حال ذخیره…"
-            kotlin.concurrent.thread(name = "export", isDaemon = true) { msg = EventLog.export(ctx) + "\n" + AvMl.exportBenign(ctx) }
+            kotlin.concurrent.thread(name = "export", isDaemon = true) { msg = EventLog.export(ctx) + "\n" + AvMl.exportBenign(ctx) + "\n" + SecurityReport.export(ctx) }
         }
         if (msg.isNotEmpty()) Text(msg, color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
     }
