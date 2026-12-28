@@ -103,7 +103,7 @@ fun QuarantineEntryCard(ctx: Context) {
     val items by Vault.items.collectAsState()
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Firewall.init(ctx); Vault.load(ctx) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
-        Text("قرنطینه و فایروال دستی", color = TextColor, fontWeight = FontWeight.Bold)
+        Text("قرنطینه و فایروال دستی", color = Fg, fontWeight = FontWeight.Bold)
         Text(
             "قطع کامل اینترنت هر برنامه، و قرنطینهٔ رمزشدهٔ فایل یا پوشه (AES-256-GCM؛ خروجی امن با ML-KEM-768 + X25519).",
             color = Muted, fontSize = 11.sp
@@ -123,7 +123,7 @@ private fun QuarantineDialog(ctx: Context, onClose: () -> Unit) {
             var tab by remember { mutableStateOf(0) }
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("قرنطینه و فایروال دستی", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("قرنطینه و فایروال دستی", color = Fg, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     AvBtn("بستن", false, Accent, Modifier) { onClose() }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -159,7 +159,7 @@ private fun LazyListScope.appsTab(
         val (alwaysOn, lockdown) = remember(tick) { PayeshVpnService.instance?.lockState() ?: (false to false) }
         val total by Firewall.dropped.collectAsState()
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(14.dp)) {
-            Text("وضعیت حفاظت", color = TextColor, fontWeight = FontWeight.Bold)
+            Text("وضعیت حفاظت", color = Fg, fontWeight = FontWeight.Bold)
             Text(if (up) "✓ VPN پایش روشن است؛ قطع اینترنت اعمال می‌شود" else "✗ VPN پایش خاموش است؛ در این حالت هیچ برنامه‌ای مسدود نمی‌شود", color = if (up) Accent else Orange, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
             Text(
                 if (lockdown) "✓ قفل سیستم فعال است (Always-on + بلاک اتصال بدون VPN): حتی با قطع VPN هم اینترنت باز نمی‌شود"
@@ -186,7 +186,7 @@ private fun LazyListScope.appsTab(
         var icmp by remember { mutableStateOf(Firewall.dropIcmp) }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("بستن ping (ICMP) هنگام فعال بودن قرنطینه", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("بستن ping (ICMP) هنگام فعال بودن قرنطینه", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text("ping را نمی‌شود به یک برنامه نسبت داد و می‌تواند راه نشت اطلاعات باشد؛ پس با وجود قاعده برای همه بسته می‌شود. ping در Termux و ابزارهای مشابه تا آن موقع کار نمی‌کند.", color = Muted, fontSize = 11.sp)
             }
             Toggle(icmp) { icmp = it; Firewall.setDropIcmp(ctx, it) }
@@ -224,7 +224,7 @@ private fun AppRowCard(ctx: Context, a: AppRow, isBlocked: Boolean) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(a.label + if (a.system) "  (سیستمی)" else "", color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(a.label + if (a.system) "  (سیستمی)" else "", color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text(a.pkg, color = Muted, fontSize = 10.sp)
                 if (isBlocked) Text("بدون اینترنت • ${Firewall.blockedCount(a.uid)} تلاش مسدود شد", color = Orange, fontSize = 11.sp)
             }
@@ -269,7 +269,7 @@ private fun LazyListScope.vaultTab(ctx: Context) {
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(14.dp)) {
-                Text("قرنطینهٔ فایل یا پوشه", color = TextColor, fontWeight = FontWeight.Bold)
+                Text("قرنطینهٔ فایل یا پوشه", color = Fg, fontWeight = FontWeight.Bold)
                 Text("فایل یا پوشه با AES-256-GCM رمز می‌شود و در فضای خصوصی برنامه می‌ماند؛ هیچ برنامهٔ دیگری نمی‌تواند بازش کند یا اجرایش کند. بعد از اینکه نسخهٔ رمزشده خوانده و با اصل مقایسه شد، اصل پاک می‌شود. اگر هر مرحله خطا بدهد، اصل دست‌نخورده می‌ماند.", color = Muted, fontSize = 11.sp)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -278,11 +278,11 @@ private fun LazyListScope.vaultTab(ctx: Context) {
                 }
                 Text("اندروید انتخاب بعضی پوشه‌های ریشه (مثل خود Download) را نمی‌پذیرد؛ زیرپوشه را انتخاب کن.", color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 6.dp))
                 if (busy) Text("در حال انجام…", color = Accent, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-                if (msg.isNotEmpty()) Text(msg, color = TextColor, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                if (msg.isNotEmpty()) Text(msg, color = Fg, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             }
             for (v in list) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(12.dp)) {
-                    Text(v.name, color = TextColor, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(v.name, color = Fg, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Text((if (v.kind == "folder") "پوشه" else "فایل") + " • ${v.files} فایل • ${human(v.bytes)} • SHA-256 ${v.sha256.take(16)}…", color = Muted, fontSize = 10.sp)
                     if (!v.originalRemoved) Text("فایل اصلی حذف نشد؛ خودت پاکش کن", color = Orange, fontSize = 11.sp)
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -294,7 +294,7 @@ private fun LazyListScope.vaultTab(ctx: Context) {
             }
             if (list.isEmpty()) Text("چیزی در قرنطینه نیست", color = Muted, fontSize = 12.sp)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(14.dp)) {
-                Text("کلید پسا‌کوانتومی (ML-KEM-768 + X25519)", color = TextColor, fontWeight = FontWeight.Bold)
+                Text("کلید پسا‌کوانتومی (ML-KEM-768 + X25519)", color = Fg, fontWeight = FontWeight.Bold)
                 Text("اثر انگشت کلید این گوشی: $fp", color = Muted, fontSize = 11.sp)
                 Text("«خروجی امن PQ» یک فایل .pqv در Download می‌سازد که فقط صاحب کلید می‌تواند بازش کند. اگر کادر زیر خالی باشد برای کلید همین گوشی بسته می‌شود (پشتیبان)؛ اگر کلید عمومی کس دیگری (PQK1:…) را بچسبانی، فقط او می‌تواند بازش کند.", color = Muted, fontSize = 11.sp)
                 OutlinedTextField(recipient, { recipient = it }, label = { Text("کلید عمومی گیرنده (اختیاری)") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
@@ -322,7 +322,7 @@ private fun LazyListScope.vaultTab(ctx: Context) {
 private fun LazyListScope.infoTab() {
     fun section(title: String, body: String, c: Color = Muted) = item {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(14.dp)) {
-            Text(title, color = TextColor, fontWeight = FontWeight.Bold)
+            Text(title, color = Fg, fontWeight = FontWeight.Bold)
             Text(body, color = c, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }

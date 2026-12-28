@@ -424,7 +424,7 @@ object NetScan {
         val now = System.currentTimeMillis()
         val db = try { AvDbStore.load(ctx) } catch (_: Exception) { null }
         synchronized(lock) {
-            if (now - fgAt > 15_000) { fg = try { Fg.foreground(ctx) } catch (_: Exception) { null }; fgAt = now }
+            if (now - fgAt > 15_000) { fg = try { UsageAccess.foreground(ctx) } catch (_: Exception) { null }; fgAt = now }
             val fgSet = fg
             val old = Tracker.sessionStart.let { it > 0 && now - it > 120_000 }
             loadBase(ctx)

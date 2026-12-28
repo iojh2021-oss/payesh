@@ -159,7 +159,7 @@ object SysMonitor {
 
     /** Biggest apps by (app + data + cache). Needs Usage access, which Payesh already asks for. */
     fun appStorage(ctx: Context, top: Int = 8): List<AppStorage> {
-        if (!Fg.granted(ctx)) return emptyList()
+        if (!UsageAccess.granted(ctx)) return emptyList()
         val ssm = ctx.getSystemService(StorageStatsManager::class.java) ?: return emptyList()
         val pm = ctx.packageManager
         val list = ArrayList<AppStorage>()
@@ -178,7 +178,7 @@ object SysMonitor {
 
     /** Apps that ran in the last 3 hours, newest first (what Android lets a normal app know about "running"). */
     fun recentApps(ctx: Context, top: Int = 12): List<RecentApp> {
-        if (!Fg.granted(ctx)) return emptyList()
+        if (!UsageAccess.granted(ctx)) return emptyList()
         return try {
             val usm = ctx.getSystemService(UsageStatsManager::class.java)
             val now = System.currentTimeMillis()

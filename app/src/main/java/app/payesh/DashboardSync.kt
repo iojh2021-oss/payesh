@@ -177,7 +177,7 @@ fun DashboardCard(ctx: Context) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CardBg).padding(16.dp)) {
         Row {
             Column(Modifier.weight(1f)) {
-                Text("ارسال گزارش به داشبورد", color = TextColor, fontWeight = FontWeight.Bold)
+                Text("ارسال گزارش به داشبورد", color = Fg, fontWeight = FontWeight.Bold)
                 Text(
                     "اختیاری و پیش‌فرض خاموش. فقط خلاصهٔ وضعیت، نتیجهٔ اسکن و رویدادها ارسال می‌شود؛ نه محتوای فایل‌ها و نه ترافیک.",
                     color = Muted, fontSize = 11.sp
@@ -191,7 +191,7 @@ fun DashboardCard(ctx: Context) {
         val liveStatus by DashboardLive.status.collectAsState()
         Row {
             Column(Modifier.weight(1f)) {
-                Text("نمایش زندهٔ رابط در داشبورد", color = TextColor, fontWeight = FontWeight.Bold)
+                Text("نمایش زندهٔ رابط در داشبورد", color = Fg, fontWeight = FontWeight.Bold)
                 Text(
                     "فقط وقتی صفحهٔ همین گوشی در داشبورد باز است، همان چیزهایی را که اپ نشان می‌دهد (برنامه‌ها، دامنه‌ها، " +
                         "یافته‌های آنتی‌ویروس، آمار) هر چند ثانیه می‌فرستد. فقط مشاهده است و اعلان دائمی نشان می‌دهد. " +
